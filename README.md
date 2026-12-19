@@ -4,7 +4,7 @@
 
 <p align="center">
   <b>CAD elettrico open source per schemi multifilari, quadri, morsettiere, cavi e PLC</b><br>
-  macOS · Windows · interfaccia in italiano, English, Français, Deutsch, Español, Русский, Português (Brasil)
+  macOS · Windows · interfaccia in italiano, English, Français, Deutsch, Español, Русский, Português (Brasil), 简体中文
 </p>
 
 <p align="center">
