@@ -3,7 +3,7 @@ import { fittedProject } from '../model/notFitted';
 import { proposePageName } from '../model/pages';
 import { withFullParts, flushParts, applyFromDb, shrinkPicture } from './partsDbSync';
 import { parseCommercialCsv, mergeCommercial } from '../io/commercialCsv';
-import type { Part } from '../model/types';
+import type { Part, Lang } from '../model/types';
 import { samePath, useStore, emptyProject } from '../model/store';
 import type { Project } from '../model/types';
 import { withFunctions } from '../model/symbolFunctions';
@@ -944,7 +944,7 @@ export async function aiTranslate(): Promise<void> {
       // Solo i testi e le lingue chiesti
       const wanted = new Map(chunk.map(c => [c.text, c.langs]));
       const clean = Object.fromEntries(Object.entries(parsed).filter(([k]) => wanted.has(k))
-        .map(([k, v]) => [k, Object.fromEntries(Object.entries(v).filter(([l]) => wanted.get(k)!.includes(l as 'en' | 'de')))]));
+        .map(([k, v]) => [k, Object.fromEntries(Object.entries(v).filter(([l]) => wanted.get(k)!.includes(l as Lang)))]));
       total += st().mergeProposedTranslations(clean, profile.name);
     } catch (e) {
       st().logMsg(tx('Traduzione interrotta: {0}', (e as Error).message), 'error');

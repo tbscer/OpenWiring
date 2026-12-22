@@ -90,4 +90,4 @@ segnala conduttori interrotti e rimandi senza corrispondente. Un PDF scansionato
 |---|---|
 | *PLCopen XML (variabili PLC)* | variabili globali per CODESYS e ambienti compatibili |
 | *Articoli in XML (formato EPLAN)* | articoli della libreria in un file XML nel formato EPLAN |
-| *Dizionario delle traduzioni (CSV)* | tabella `Italiano;English;Deutsch` |
+| *Dizionario delle traduzioni (CSV)* | tabella `Italiano;English;Deutsch;中文` |

@@ -1,8 +1,8 @@
 # 16. Sprachen der Schaltpläne
 
-Schaltpläne werden auf Italienisch gezeichnet und lassen sich auch auf **Englisch** oder **Deutsch** drucken,
-oder in zwei Sprachen zugleich. Die Sprache der Programmoberfläche ist eine eigene Einstellung
-([Kapitel 1](01-introduzione.md#sprache-der-oberfläche)).
+Schaltpläne werden auf Italienisch gezeichnet und lassen sich auch auf **Englisch**, **Deutsch** oder
+**Chinesisch (vereinfacht)** drucken, oder in zwei Sprachen zugleich. Die Sprache der Programmoberfläche ist
+eine eigene Einstellung ([Kapitel 1](01-introduzione.md#sprache-der-oberfläche)).
 
 ![Der Schaltplan in zwei Sprachen](../img/en/schema-inglese.png)
 
@@ -12,15 +12,15 @@ oder in zwei Sprachen zugleich. Die Sprache der Programmoberfläche ist eine eig
 
 Der Reiter *Übersetzungen* der Ansicht Listen (oder *Projekt ▸ Übersetzungen…*) führt alle übersetzbaren
 Texte des Projekts auf: Seitentitel, freie Texte, Gerätebeschreibungen, Orte, SPS-Kommentare,
-Schriftfeldfelder. Zu jedem gibt es die englische und die deutsche Übersetzung und die Stelle, an der er
-erscheint.
+Schriftfeldfelder. Zu jedem gibt es die englische, die deutsche und die chinesische Übersetzung und die Stelle,
+an der er erscheint.
 
 ![Das Wörterbuch](../img/en/traduzioni.png)
 
 *Das Wörterbuch des Beispielprojekts.*
 
 - Die Übersetzung in die Zelle schreiben; *nur zu übersetzende* zeigt die Texte, denen eine fehlt.
-- Das Programm enthält bereits die festen Texte (Schriftfeld, Titel und Spalten der Listen) und rund 250
+- Das Programm enthält bereits die festen Texte (Schriftfeld, Titel und Spalten der Listen) und rund 300
   gängige Begriffe der Elektrotechnik.
 
 ## Automatisch übersetzen
@@ -44,5 +44,5 @@ bearbeitet.
 
 ## Mit einem Übersetzer
 
-*CSV exportieren* speichert das Wörterbuch als Tabelle `Italiano;English;Deutsch`: der Übersetzer ergänzt sie
+*CSV exportieren* speichert das Wörterbuch als Tabelle `Italiano;English;Deutsch;中文`: der Übersetzer ergänzt sie
 in Excel, und *CSV importieren* liest sie wieder ein.

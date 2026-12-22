@@ -106,7 +106,7 @@ bureau la clé est **chiffrée** par le système d'exploitation et reste uniquem
 
 *IA ▸ Traduire avec l'assistant IA* (aussi dans *Projet ▸ Langues*) (ou *Traduire avec l'IA* dans l'onglet Traductions) envoie à
 l'assistant actif les textes du projet sans traduction, ainsi que ceux traduits mot à mot, et demande
-l'anglais et l'allemand avec la terminologie du secteur. Les traductions entrent dans le dictionnaire comme
+l'anglais, l'allemand et le chinois avec la terminologie du secteur. Les traductions entrent dans le dictionnaire comme
 **à vérifier** (voir [chapitre 16](16-lingue.md)).
 
 ## Le format texte avec un assistant externe

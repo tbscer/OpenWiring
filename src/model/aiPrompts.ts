@@ -6,7 +6,7 @@ import { agentGuide } from './agentGuide';
 import { tn, uiLang, UI_LANG_NAME_IT } from '../i18n/ui';
 import { pagesToText } from './textFormat';
 import { checkProject, acceptedOf } from './checks';
-import { LANGS } from './i18n';
+import { LANGS, TARGET_LANGS } from './i18n';
 // Il manuale (docs/manuale/<lingua>), capitolo per capitolo: base delle risposte sull'uso del
 // programma, nella lingua dell'interfaccia (se il manuale in quella lingua manca, quello italiano)
 const chapters = import.meta.glob('../../docs/manuale/*/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
@@ -110,7 +110,7 @@ export function translateSystem(): string {
 Traduci dall'italiano i testi di uno schema elettrico (titoli di pagina, descrizioni di dispositivi, commenti PLC, nomi di quadri).
 Usa la terminologia di settore (IEC 60050) e lo stile breve degli schemi: niente articoli superflui, maiuscola iniziale come l'originale.
 Lascia invariati sigle, codici, numeri, unità di misura e nomi propri (es. -2K1, 24 V DC, Profinet).
-Rispondi solo con un oggetto JSON: { "<testo italiano>": { "en": "...", "de": "..." }, ... } con le sole lingue richieste.`;
+Rispondi solo con un oggetto JSON: { "<testo italiano>": { "en": "...", "de": "...", "zh": "..." }, ... } con le sole lingue richieste.`;
 }
 
 export function translatePrompt(items: TranslateItem[]): string {
@@ -129,7 +129,7 @@ export function parseTranslations(answer: string): Record<string, Partial<Record
   for (const [k, v] of Object.entries(data)) {
     if (!v || typeof v !== 'object') continue;
     const t: Partial<Record<Lang, string>> = {};
-    for (const l of ['en', 'de'] as const) if (typeof v[l] === 'string' && (v[l] as string).trim()) t[l] = (v[l] as string).trim();
+    for (const l of TARGET_LANGS) if (typeof v[l] === 'string' && (v[l] as string).trim()) t[l] = (v[l] as string).trim();
     if (Object.keys(t).length) out[k] = t;
   }
   return out;

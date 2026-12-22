@@ -21,7 +21,7 @@ import { projectReports } from './reports';
 import type { TitleBlock, TitleBlockTemplate, PlcStation, IolinkPort, ReportStyle, ReportColumnStyle, RevisionNote, ThermalCalc, CableCalc } from './types';
 import { newThermal } from './calculations';
 import type { Panel, Zone, IpNetwork, LanguageSettings, Lang, NoFitArea } from './types';
-import { autoTranslate as autoTranslateModel } from './i18n';
+import { autoTranslate as autoTranslateModel, TARGET_LANGS } from './i18n';
 import { moveWithWires, withAttachedTerminals, normalizeWire, splitWiresAtSymbols, healWiresAtRemoved } from './wireEdit';
 import type { IssueFix } from './checks';
 import { articlePinPlan } from './articlePins';
@@ -2762,7 +2762,7 @@ export const useStore = create<State>((set, get) => {
         if (value.trim()) e[lang] = value.trim(); else delete e[lang];
         e.auto = e.auto?.filter(l => l !== lang);
         if (!e.auto?.length) delete e.auto;
-        if (e.en || e.de) d[text] = e; else delete d[text];
+        if (TARGET_LANGS.some(l => e[l])) d[text] = e; else delete d[text];
       });
     },
     autoTranslate() {

@@ -92,4 +92,4 @@ imported.
 |---|---|
 | *PLCopen XML (PLC variables)* | global variables for CODESYS and compatible environments |
 | *Parts as XML (EPLAN format)* | library parts in an XML file in the EPLAN format |
-| *Translation dictionary (CSV)* | table `Italiano;English;Deutsch` |
+| *Translation dictionary (CSV)* | table `Italiano;English;Deutsch;中文` |

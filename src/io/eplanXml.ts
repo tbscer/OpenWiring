@@ -3,7 +3,7 @@
 import type { Part, FunctionTemplate } from '../model/types';
 
 /** I testi multilingua EPLAN hanno la forma "it_IT@Testo;en_US@Text;" */
-export function pickLanguage(v: string | undefined | null, prefer = ['it_IT', 'en_US', 'de_DE', '??_??']): string {
+export function pickLanguage(v: string | undefined | null, prefer = ['it_IT', 'en_US', 'de_DE', 'zh_CN', '??_??']): string {
   if (!v) return '';
   if (!/^[a-z?]{2}_[A-Z?]{2}@/.test(v)) return v;
   const map = new Map<string, string>();

@@ -1,7 +1,7 @@
 # 16. Langues des schémas
 
-Les schémas se dessinent en italien et s'impriment aussi en **anglais** ou en **allemand**, ou bien en deux
-langues ensemble. La langue de l'interface du programme est un autre réglage
+Les schémas se dessinent en italien et s'impriment aussi en **anglais**, en **allemand** ou en **chinois
+simplifié**, ou bien en deux langues ensemble. La langue de l'interface du programme est un autre réglage
 ([chapitre 1](01-introduzione.md#langue-de-linterface)).
 
 ![Le schéma en deux langues](../img/en/schema-inglese.png)
@@ -12,14 +12,15 @@ langues ensemble. La langue de l'interface du programme est un autre réglage
 
 L'onglet *Traductions* de la vue Listes (ou *Projet ▸ Traductions…*) énumère tous les textes traduisibles du
 projet : titres de page, textes libres, descriptions des appareils, emplacements, commentaires API, champs du
-cartouche. Pour chacun il y a la traduction anglaise, la traduction allemande et l'endroit où il apparaît.
+cartouche. Pour chacun il y a la traduction anglaise, la traduction allemande, la traduction chinoise et
+l'endroit où il apparaît.
 
 ![Le dictionnaire](../img/en/traduzioni.png)
 
 *Le dictionnaire du projet d'exemple.*
 
 - Saisissez la traduction dans la cellule ; *à traduire seulement* montre les textes qui n'en ont pas.
-- Le programme contient déjà les textes fixes (cartouche, titres et colonnes des listes) et environ 250 termes
+- Le programme contient déjà les textes fixes (cartouche, titres et colonnes des listes) et environ 300 termes
   électriques courants.
 
 ## Traduire automatiquement
@@ -43,5 +44,5 @@ modifiant.
 
 ## Avec un traducteur
 
-*Exporter CSV* enregistre le dictionnaire comme tableau `Italiano;English;Deutsch` : le traducteur le complète
+*Exporter CSV* enregistre le dictionnaire comme tableau `Italiano;English;Deutsch;中文` : le traducteur le complète
 dans Excel et *Importer CSV* le relit.

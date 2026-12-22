@@ -1,7 +1,7 @@
 # 16. Schematic languages
 
-Schematics are drawn in Italian and can also be printed in **English** or **German**, or in two languages
-together. The language of the program interface is a separate setting
+Schematics are drawn in Italian and can also be printed in **English**, **German** or **Simplified Chinese**,
+or in two languages together. The language of the program interface is a separate setting
 ([chapter 1](01-introduzione.md#interface-language)).
 
 ![The schematic in two languages](../img/en/schema-inglese.png)
@@ -12,14 +12,14 @@ together. The language of the program interface is a separate setting
 
 The *Translations* tab of the Lists view (or *Project ▸ Translations…*) lists all the translatable texts of
 the project: page titles, free texts, device descriptions, locations, PLC comments, title block fields. For
-each one there are the English translation, the German one and where it appears.
+each one there are the English translation, the German one, the Chinese one and where it appears.
 
 ![The dictionary](../img/en/traduzioni.png)
 
 *The dictionary of the example project.*
 
 - Type the translation in the cell; *to translate only* shows the texts that lack one.
-- The program already contains the fixed texts (title block, list titles and columns) and about 250 common
+- The program already contains the fixed texts (title block, list titles and columns) and about 300 common
   electrical terms.
 
 ## Translating automatically
@@ -42,5 +42,5 @@ Automatic translations are **highlighted** as to be checked: they are confirmed 
 
 ## With a translator
 
-*Export CSV* saves the dictionary as a table `Italiano;English;Deutsch`: the translator completes it in Excel
+*Export CSV* saves the dictionary as a table `Italiano;English;Deutsch;中文`: the translator completes it in Excel
 and *Import CSV* reads it back.

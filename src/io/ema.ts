@@ -46,7 +46,7 @@ const pt = (s?: string): Pt | undefined => {
 /** Testo multilingua EPLAN "it_IT@testo;en_US@text;" → italiano, inglese, neutro o il primo */
 export function pickLang(s: string): string {
   const parts = s.split(';').filter(Boolean).map(x => { const i = x.indexOf('@'); return i > 0 ? [x.slice(0, i), x.slice(i + 1)] : ['??_??', x]; });
-  for (const l of ['it_IT', 'en_US', 'en_GB', '??_??', 'de_DE']) { const f = parts.find(p => p[0] === l); if (f) return f[1]; }
+  for (const l of ['it_IT', 'en_US', 'en_GB', '??_??', 'de_DE', 'zh_CN']) { const f = parts.find(p => p[0] === l); if (f) return f[1]; }
   return parts[0]?.[1] ?? '';
 }
 

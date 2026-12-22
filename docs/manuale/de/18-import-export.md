@@ -93,4 +93,4 @@ nicht importieren.
 |---|---|
 | *PLCopen XML (SPS-Variablen)* | globale Variablen für CODESYS und kompatible Umgebungen |
 | *Artikel als XML (EPLAN-Format)* | Bibliotheksartikel in einer XML-Datei im EPLAN-Format |
-| *Übersetzungswörterbuch (CSV)* | Tabelle `Italiano;English;Deutsch` |
+| *Übersetzungswörterbuch (CSV)* | Tabelle `Italiano;English;Deutsch;中文` |

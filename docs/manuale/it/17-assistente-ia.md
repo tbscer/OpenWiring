@@ -104,8 +104,8 @@ chiave è **cifrata** dal sistema operativo e resta solo su quel computer.
 ## Tradurre il dizionario
 
 *IA ▸ Traduci con l'assistente IA* (anche in *Progetto ▸ Lingue*) (o *Traduci con IA* nella scheda Traduzioni) manda all'assistente
-attivo i testi del progetto senza traduzione, e quelli tradotti parola per parola, e chiede inglese e tedesco
-con la terminologia di settore. Le traduzioni entrano nel dizionario come **da verificare** (vedi
+attivo i testi del progetto senza traduzione, e quelli tradotti parola per parola, e chiede inglese, tedesco
+e cinese con la terminologia di settore. Le traduzioni entrano nel dizionario come **da verificare** (vedi
 [capitolo 16](16-lingue.md)).
 
 ## Il formato testo con un assistente esterno

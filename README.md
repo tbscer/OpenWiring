@@ -517,13 +517,13 @@ ponticelli, articolo e posizione cliccabile.
   (*Visualizza ▸ Language · Lingua*; al primo avvio quella del sistema). L'assistente IA risponde nella lingua
   dell'interfaccia e il manuale (*Aiuto ▸ Manuale*) è disponibile in sei lingue (tutte tranne il portoghese).
 - I testi si scrivono in italiano; il **dizionario di progetto** (scheda *Liste → Traduzioni*) contiene
-  inglese e tedesco per titoli di pagina, testi liberi, descrizioni dei dispositivi, luoghi, commenti PLC e
-  campi del cartiglio.
+  inglese, tedesco e cinese per titoli di pagina, testi liberi, descrizioni dei dispositivi, luoghi, commenti
+  PLC e campi del cartiglio.
 - **Lingua degli schemi** (proprietà del progetto, menu *Visualizza* o scheda Traduzioni): schemi, cartiglio,
-  copertina, pagine di lista, panoramiche PLC e schemi delle morsettiere in italiano, inglese o tedesco,
-  anche in **due lingue** insieme («Contattore pompa / Pump contactor»). È un'impostazione separata dalla
-  lingua dell'interfaccia.
-- **Dizionario incluso** con i testi fissi (cartiglio, titoli e colonne delle liste) e circa 250 termini
+  copertina, pagine di lista, panoramiche PLC e schemi delle morsettiere in italiano, inglese, tedesco o
+  cinese semplificato, anche in **due lingue** insieme («Contattore pompa / Pump contactor»). È un'impostazione
+  separata dalla lingua dell'interfaccia.
+- **Dizionario incluso** con i testi fissi (cartiglio, titoli e colonne delle liste) e circa 300 termini
   elettrici comuni. *Proponi traduzioni* riempie i testi mancanti: frase intera se è nel dizionario,
   altrimenti parola per parola (in inglese a ordine invertito, «Lampada guasto» → «Fault lamp»); le proposte
   automatiche sono evidenziate e si confermano con ✓.
@@ -724,8 +724,8 @@ spiegare, controllare o modificare le pagine.
   **Chiedi la correzione**, che rimanda all'assistente errori e problemi.
 - **Pulsanti rapidi**: controlla la pagina, spiega lo schema, avviamento motore, «come si fa…».
 - **Traduzioni con l'IA** (*Progetto → Traduci con l'assistente IA* o scheda *Traduzioni*): i testi senza
-  traduzione, e le proposte parola per parola, vengono tradotti in inglese e tedesco con la terminologia
-  di settore; restano segnati «da verificare» finché non li confermi.
+  traduzione, e le proposte parola per parola, vengono tradotti in inglese, tedesco e cinese con la
+  terminologia di settore; restano segnati «da verificare» finché non li confermi.
 
 ## Pagine in formato testo e assistenti IA
 

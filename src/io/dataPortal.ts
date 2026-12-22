@@ -289,19 +289,19 @@ function addPin(raw: Raw, label: string, from: number) {
   }
 }
 
-/** Campi dell'articolo dalla pagina: etichetta seguita dal valore (pagina in italiano, inglese o tedesco) */
+/** Campi dell'articolo dalla pagina: etichetta seguita dal valore (pagina in italiano, inglese, tedesco o cinese) */
 function pageFields(html: string): Record<string, string> {
   // Testi della pagina nell'ordine in cui compaiono (senza leggerla come documento: nessuna risorsa esterna)
   const toks = html.replace(/<(script|style|svg|noscript|template)\b[\s\S]*?<\/\1>/gi, ' ').split(/<[^>]*>/)
     .map(t => decodeEntities(t).replace(/\s+/g, ' ').trim()).filter(Boolean);
   const LABELS: Record<string, RegExp> = {
-    partNr: /^(Numero articolo|Part number|Artikelnummer)$/i,
-    manufacturer: /^(Produttore|Manufacturer|Hersteller)$/i,
-    typeNr: /^(Numero tipo|Type number|Typnummer)$/i,
-    orderNr: /^(Numero d'ordine|Order number|Bestellnummer)$/i,
-    descr: /^(Descrizione|Description|Beschreibung)$/i,
-    designation: /^(Designazione|Designation|Bezeichnung)$/i,
-    group: /^(Gruppo di prodotti|Product group|Produktgruppe)$/i,
+    partNr: /^(Numero articolo|Part number|Artikelnummer|物料编号|产品编号)$/i,
+    manufacturer: /^(Produttore|Manufacturer|Hersteller|制造商|生产厂家)$/i,
+    typeNr: /^(Numero tipo|Type number|Typnummer|型号编号|型号)$/i,
+    orderNr: /^(Numero d'ordine|Order number|Bestellnummer|订货号|订单号)$/i,
+    descr: /^(Descrizione|Description|Beschreibung|描述|说明)$/i,
+    designation: /^(Designazione|Designation|Bezeichnung|标识|代号)$/i,
+    group: /^(Gruppo di prodotti|Product group|Produktgruppe|产品组|产品系列)$/i,
   };
   const out: Record<string, string> = {};
   for (let i = 0; i < toks.length; i++) {

@@ -105,7 +105,8 @@ is **encrypted** by the operating system and stays only on that computer.
 
 *AI ▸ Translate with the AI assistant* (also in *Project ▸ Languages*) (or *Translate with AI* in the Translations tab) sends to the
 active assistant the project texts without a translation, and those translated word by word, and asks for
-English and German with the industry terminology. The translations enter the dictionary as **to be checked**
+English, German and Chinese with the industry terminology. The translations enter the dictionary as **to be
+checked**
 (see [chapter 16](16-lingue.md)).
 
 ## The text format with an external assistant

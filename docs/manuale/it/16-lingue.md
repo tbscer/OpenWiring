@@ -1,7 +1,7 @@
 # 16. Lingue degli schemi
 
-Gli schemi si disegnano in italiano e si stampano anche in **inglese** o **tedesco**, oppure in due lingue
-insieme. La lingua dell'interfaccia del programma è un'altra impostazione
+Gli schemi si disegnano in italiano e si stampano anche in **inglese**, **tedesco** o **cinese semplificato**,
+oppure in due lingue insieme. La lingua dell'interfaccia del programma è un'altra impostazione
 ([capitolo 1](01-introduzione.md#lingua-dellinterfaccia)).
 
 ![Lo schema in due lingue](../img/it/schema-inglese.png)
@@ -12,14 +12,14 @@ insieme. La lingua dell'interfaccia del programma è un'altra impostazione
 
 La scheda *Traduzioni* della vista Liste (o *Progetto ▸ Traduzioni…*) elenca tutti i testi traducibili
 del progetto: titoli di pagina, testi liberi, descrizioni dei dispositivi, luoghi, commenti PLC, campi del
-cartiglio. Per ognuno ci sono la traduzione inglese, quella tedesca e dove compare.
+cartiglio. Per ognuno ci sono la traduzione inglese, quella tedesca, quella cinese e dove compare.
 
 ![Il dizionario](../img/it/traduzioni.png)
 
 *Il dizionario del progetto di esempio.*
 
 - Scrivi la traduzione nella cella; *solo da tradurre* mostra i testi che ne mancano.
-- Il programma contiene già i testi fissi (cartiglio, titoli e colonne delle liste) e circa 250 termini
+- Il programma contiene già i testi fissi (cartiglio, titoli e colonne delle liste) e circa 300 termini
   elettrici comuni.
 
 ## Tradurre in automatico
@@ -42,5 +42,5 @@ Le traduzioni automatiche sono **evidenziate** come da verificare: si confermano
 
 ## Con un traduttore
 
-*Esporta CSV* salva il dizionario come tabella `Italiano;English;Deutsch`: il traduttore la completa in
+*Esporta CSV* salva il dizionario come tabella `Italiano;English;Deutsch;中文`: il traduttore la completa in
 Excel e *Importa CSV* la rilegge.

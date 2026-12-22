@@ -781,11 +781,12 @@ export interface IpNetwork {
   firstHost?: number;
 }
 
-export type Lang = 'it' | 'en' | 'de';
+export type Lang = 'it' | 'en' | 'de' | 'zh';
 
 export interface TranslationEntry {
   en?: string;
   de?: string;
+  zh?: string;
   it?: string;
   /** Lingue con una traduzione proposta in automatico, da verificare */
   auto?: Lang[];

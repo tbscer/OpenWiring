@@ -105,7 +105,7 @@ Desktop-App wird der Schlüssel vom Betriebssystem **verschlüsselt** und bleibt
 
 *KI ▸ Mit dem KI-Assistenten übersetzen* (auch unter *Projekt ▸ Sprachen*) (oder *Mit KI übersetzen* im Reiter Übersetzungen) schickt dem
 aktiven Assistenten die Projekttexte ohne Übersetzung sowie die Wort für Wort übersetzten und bittet um
-Englisch und Deutsch mit der Fachterminologie. Die Übersetzungen kommen als **zu prüfen** ins Wörterbuch
+Englisch, Deutsch und Chinesisch mit der Fachterminologie. Die Übersetzungen kommen als **zu prüfen** ins Wörterbuch
 (siehe [Kapitel 16](16-lingue.md)).
 
 ## Das Textformat mit einem externen Assistenten

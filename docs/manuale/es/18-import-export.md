@@ -94,4 +94,4 @@ puede importar.
 |---|---|
 | *PLCopen XML (variables PLC)* | variables globales para CODESYS y entornos compatibles |
 | *Artículos en XML (formato EPLAN)* | artículos de la biblioteca en un archivo XML en formato EPLAN |
-| *Diccionario de traducciones (CSV)* | tabla `Italiano;English;Deutsch` |
+| *Diccionario de traducciones (CSV)* | tabla `Italiano;English;Deutsch;中文` |

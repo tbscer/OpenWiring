@@ -1,11 +1,12 @@
-// Dizionario di progetto: i testi italiani del progetto con le traduzioni inglese e tedesca.
+// Dizionario di progetto: i testi italiani del progetto con le traduzioni inglese, tedesca e cinese.
 import { useMemo, useState } from 'react';
 import { useStore } from '../model/store';
-import { projectTexts, translateText, dictionaryCsv, parseDictionaryCsv, TARGET_LANGS, LANGS } from '../model/i18n';
+import { projectTexts, translateText, dictionaryCsv, parseDictionaryCsv, TARGET_LANGS, LANGS, LANG_NAMES } from '../model/i18n';
 import { openFiles, saveFile, safeName } from '../io/fileio';
 import { Field } from './PropertyPanel';
 import { aiTranslate } from './actions';
 import { tx } from '../i18n/ui';
+import type { Lang } from '../model/types';
 
 export function TranslationsView() {
   const project = useStore(s => s.project);
@@ -14,7 +15,7 @@ export function TranslationsView() {
   const [onlyMissing, setOnlyMissing] = useState(false);
   const texts = useMemo(() => projectTexts(project, library), [project, library]);
   const dict = project.dictionary ?? {};
-  const has = (text: string, l: 'en' | 'de') => !!dict[text]?.[l] || translateText(project, text, l) !== text;
+  const has = (text: string, l: Lang) => !!dict[text]?.[l] || translateText(project, text, l) !== text;
   const rows = onlyMissing ? texts.filter(x => TARGET_LANGS.some(l => !has(x.text, l))) : texts;
   const missing = texts.filter(x => TARGET_LANGS.some(l => !has(x.text, l))).length;
   const lang = project.languages?.display ?? 'it';
@@ -45,12 +46,12 @@ export function TranslationsView() {
         <button onClick={() => st().autoTranslate()} title={tx('Riempie le traduzioni mancanti con il dizionario dei termini elettrici; le proposte parola per parola sono da verificare')}>{tx('Proponi traduzioni')}</button>
         <button onClick={() => void aiTranslate()} title={tx('Traduce i testi mancanti con l\'assistente IA attivo (Claude, ChatGPT, Gemini o MiniMax); le traduzioni restano da verificare')}>{tx('Traduci con IA')}</button>
         <button onClick={() => void saveFile(`${safeName(project.info.name)}_dizionario.csv`, dictionaryCsv(project, library), [{ name: 'CSV', extensions: ['csv'] }])}
-          title={tx('Tabella Italiano;English;Deutsch da far completare a un traduttore')}>{tx('Esporta CSV')}</button>
-        <button onClick={() => void importCsv()} title={tx('Rilegge la tabella Italiano;English;Deutsch')}>{tx('Importa CSV')}</button>
+          title={tx('Tabella Italiano;English;Deutsch;中文 da far completare a un traduttore')}>{tx('Esporta CSV')}</button>
+        <button onClick={() => void importCsv()} title={tx('Rilegge la tabella Italiano;English;Deutsch;中文')}>{tx('Importa CSV')}</button>
       </div>
       <div className="table-wrap">
         <table className="grid translations">
-          <thead><tr><th>{tx('Italiano')}</th><th>{tx('English')}</th><th>{tx('Deutsch')}</th><th>{tx('Dove')}</th></tr></thead>
+          <thead><tr><th>{tx('Italiano')}</th>{TARGET_LANGS.map(l => <th key={l}>{LANG_NAMES[l]}</th>)}<th>{tx('Dove')}</th></tr></thead>
           <tbody>
             {rows.map(({ text, where }) => (
               <tr key={text}>
@@ -70,7 +71,7 @@ export function TranslationsView() {
                 <td className="muted small">{where.slice(0, 3).join(', ')}{where.length > 3 ? ` … (+${where.length - 3})` : ''}</td>
               </tr>
             ))}
-            {!rows.length && <tr><td colSpan={4} className="muted pad">{texts.length ? tx('Tutti i testi sono tradotti.') : tx('Nessun testo nel progetto.')}</td></tr>}
+            {!rows.length && <tr><td colSpan={2 + TARGET_LANGS.length} className="muted pad">{texts.length ? tx('Tutti i testi sono tradotti.') : tx('Nessun testo nel progetto.')}</td></tr>}
           </tbody>
         </table>
       </div>

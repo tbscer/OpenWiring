@@ -93,4 +93,4 @@ contacts (donc pas d'image des contacts) ; certains éléments restent du graphi
 |---|---|
 | *PLCopen XML (variables API)* | variables globales pour CODESYS et les environnements compatibles |
 | *Articles en XML (format EPLAN)* | articles de la bibliothèque dans un fichier XML au format EPLAN |
-| *Dictionnaire des traductions (CSV)* | tableau `Italiano;English;Deutsch` |
+| *Dictionnaire des traductions (CSV)* | tableau `Italiano;English;Deutsch;中文` |

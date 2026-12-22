@@ -105,8 +105,8 @@ escritorio la clave está **cifrada** por el sistema operativo y queda solo en e
 ## Traducir el diccionario
 
 *IA ▸ Traducir con el asistente IA* (también en *Proyecto ▸ Idiomas*) (o *Traducir con IA* en la pestaña Traducciones) envía al asistente
-activo los textos del proyecto sin traducción, y los traducidos palabra por palabra, y pide inglés y alemán
-con la terminología del sector. Las traducciones entran en el diccionario como **pendientes de revisar** (ver
+activo los textos del proyecto sin traducción, y los traducidos palabra por palabra, y pide inglés, alemán
+y chino con la terminología del sector. Las traducciones entran en el diccionario como **pendientes de revisar** (ver
 [capítulo 16](16-lingue.md)).
 
 ## El formato de texto con un asistente externo

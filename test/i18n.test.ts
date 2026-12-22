@@ -8,6 +8,8 @@ describe('testi multilingua', () => {
   it('proposte dal dizionario: frasi, parole, numeri e sigle in coda', () => {
     expect(proposeTranslation('Contattore pompa', 'en')).toBe('Pump contactor');
     expect(proposeTranslation('Contattore pompa', 'de')).toBe('Schütz Pumpe');
+    expect(proposeTranslation('Contattore pompa', 'zh')).toBe('水泵接触器');
+    expect(proposeTranslation('Lampada guasto', 'zh')).toBe('故障指示灯');
     expect(proposeTranslation('Lampada guasto', 'en')).toBe('Fault lamp');
     expect(proposeTranslation('Pompa 2', 'en')).toBe('Pump 2');
     expect(proposeTranslation('Motore pompa -1M1', 'de')).toBe('Pumpenmotor -1M1');
@@ -26,6 +28,18 @@ describe('testi multilingua', () => {
     const d = derive(p).pages.get(p.pages[1].id)!;
     expect([...d.deviceLines.values()].flat()).toContain('Pump contactor');
   });
+  it('schemi in cinese semplificato', () => {
+    const p = exampleProject();
+    p.languages = { display: 'zh' };
+    expect(translator(p).t('Pompa ferma')).toBe('水泵停止');
+    expect(translator(p).t('Contattore pompa')).toBe('水泵接触器');
+    expect(translator(p).t('Schema elettrico')).toBe('电气原理图');
+    const t = translateTable(p, deviceReport(p));
+    expect(t.title).toBe('元件清单');
+    expect(t.rows.find(r => r[0].endsWith('-2K1'))?.[1]).toBe('水泵接触器');
+    const q = { ...p, languages: { display: 'zh' as const, second: 'en' as const } };
+    expect(translator(q).t('Pompa ferma')).toBe('水泵停止 / Pump stopped');
+  });
   it('liste tradotte: titolo, colonne e descrizioni, non le sigle', () => {
     const p = exampleProject();
     p.languages = { display: 'de' };
@@ -42,11 +56,11 @@ describe('testi multilingua', () => {
     expect(texts).toContain('Contattore pompa');
     expect(texts).toContain('Quadro master');
     const r = autoTranslate(p);
-    expect(p.dictionary!['Lampada guasto pompa']).toEqual({ en: 'Pump fault lamp', de: 'Leuchte Störung Pumpe', auto: ['en', 'de'] });
+    expect(p.dictionary!['Lampada guasto pompa']).toEqual({ en: 'Pump fault lamp', de: 'Leuchte Störung Pumpe', zh: '水泵故障指示灯', auto: ['en', 'de', 'zh'] });
     expect(r.missing).toBeGreaterThan(0); // "Nota del cliente" resta da tradurre
     const csv = dictionaryCsv(p);
-    expect(csv.split('\r\n')[0]).toBe('﻿Italiano;English;Deutsch');
-    const back = parseDictionaryCsv('Italiano;English;Deutsch\r\nNota del cliente;Customer note;Kundenhinweis\r\n"Testo; con punto e virgola";A;B');
-    expect(back).toEqual({ 'Nota del cliente': { en: 'Customer note', de: 'Kundenhinweis' }, 'Testo; con punto e virgola': { en: 'A', de: 'B' } });
+    expect(csv.split('\r\n')[0]).toBe('﻿Italiano;English;Deutsch;中文');
+    const back = parseDictionaryCsv('Italiano;English;Deutsch;中文\r\nNota del cliente;Customer note;Kundenhinweis;客户说明\r\n"Testo; con punto e virgola";A;B;C');
+    expect(back).toEqual({ 'Nota del cliente': { en: 'Customer note', de: 'Kundenhinweis', zh: '客户说明' }, 'Testo; con punto e virgola': { en: 'A', de: 'B', zh: 'C' } });
   });
 });
