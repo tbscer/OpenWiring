@@ -60,7 +60,7 @@ la libreria si filtra per funzione, poi PLC, morsettiere, cavi, schema di rete, 
 - [Etichette di siglatura](#etichette-di-siglatura)
 - [Layout del quadro](#layout-del-quadro)
 - [Modifica e controlli](#modifica-e-controlli)
-- [Assistente IA integrato (Claude, ChatGPT, Gemini)](#assistente-ia-integrato-claude-chatgpt-gemini)
+- [Assistente IA integrato (Claude, ChatGPT, Gemini, MiniMax)](#assistente-ia-integrato-claude-chatgpt-gemini-minimax)
 - [Pagine in formato testo e assistenti IA](#pagine-in-formato-testo-e-assistenti-ia)
 - [PLC](#plc)
 - [Import di schemi da PDF (SEE Electrical e altri)](#import-di-schemi-da-pdf-see-electrical-e-altri)
@@ -701,7 +701,7 @@ fila, riserve; fili con il solo numero o con la destinazione, una o due estremit
   - **dati inutilizzati**: articoli copiati nel progetto ma non usati, simboli del progetto, dati di
     morsettiere e connettori che non esistono più, luoghi vuoti.
 
-## Assistente IA integrato (Claude, ChatGPT, Gemini)
+## Assistente IA integrato (Claude, ChatGPT, Gemini, MiniMax)
 
 *Progetto → Assistente IA…* (⌘I) apre un pannello laterale: lo schema resta visibile mentre chiedi di
 spiegare, controllare o modificare le pagine.
@@ -713,8 +713,9 @@ spiegare, controllare o modificare le pagine.
     **Gemini CLI** (`gemini`, account Google). Per collegare l'account: `claude` poi `/login`, `codex login`,
     `gemini`. Per un secondo account indica una cartella (es. `~/.claude-lavoro`): il comando di accesso
     diventa `CLAUDE_CONFIG_DIR=~/.claude-lavoro claude` (`CODEX_HOME=…` per Codex, `HOME=…` per Gemini).
-  - **Chiave API** (Anthropic, OpenAI, Google AI Studio): pagamento a consumo; *Elenca* mostra i modelli
-    disponibili. Nell'app desktop la chiave è cifrata dal sistema operativo.
+  - **Chiave API** (Anthropic, OpenAI, Google AI Studio, MiniMax): pagamento a consumo; *Elenca* mostra i
+    modelli disponibili. MiniMax si collega solo con la chiave API (piattaforma di Cina o Internazionale:
+    l'indirizzo giusto viene scelto da solo). Nell'app desktop la chiave è cifrata dal sistema operativo.
   - **Prova** verifica il collegamento.
 - **Contesto**: *pagina corrente*, *tutto il progetto* (pagine in formato testo, guida e catalogo dei
   simboli, risultati della verifica) oppure *domande sul programma* (il manuale di OpenWiring).
@@ -730,7 +731,7 @@ spiegare, controllare o modificare le pagine.
 
 *File → Pagine in testo (assistenti IA)…* esporta la pagina corrente o tutte in un formato testo leggibile
 (una riga per elemento) e reimporta il testo modificato. Serve per farsi aiutare da un assistente di
-intelligenza artificiale (Claude, ChatGPT…) a disegnare o modificare uno schema:
+intelligenza artificiale (Claude, ChatGPT, MiniMax…) a disegnare o modificare uno schema:
 
 1. **Esporta in testo** (con il *catalogo dei simboli*, così l'assistente sa quali simboli esistono e dove
    sono i loro punti di connessione).
@@ -1208,7 +1209,7 @@ Proposte e segnalazioni si raccolgono nelle [Issues](https://github.com/elconfa/
 - [x] Editor dei componenti con grafica, ingressi, uscite, morsetti e testi del componente; componenti preferiti; simbolo di base modificato al suo posto nella libreria (0.20)
 - [x] Libreria della comunità ([OpenWiring-library](https://github.com/elconfa/OpenWiring-library), CC BY 4.0): scaricare e condividere simboli, cartigli e articoli dall'app; ricerca anche negli articoli collegati, parole chiave, produttore e serie, ordine per uso, controllo della libreria (2.2)
 - [x] Interfaccia in italiano, inglese, francese, tedesco e spagnolo; manuale completo nelle stesse cinque lingue (0.19); russo come sesta lingua; portoghese del Brasile come settima, dalla comunità (2.1.18)
-- [x] Assistente IA integrato (Claude, ChatGPT, Gemini con account o chiave API), traduzioni con l'IA, pagine automatiche con indice e lista d'acquisto, navigatore dei dispositivi con modifica in blocco ed Excel, struttura =/+, evidenziazione del potenziale, stampa diretta, DXF di tutto il progetto, testi dei simboli sempre leggibili (0.18)
+- [x] Assistente IA integrato (Claude, ChatGPT, Gemini, MiniMax con account o chiave API), traduzioni con l'IA, pagine automatiche con indice e lista d'acquisto, navigatore dei dispositivi con modifica in blocco ed Excel, struttura =/+, evidenziazione del potenziale, stampa diretta, DXF di tutto il progetto, testi dei simboli sempre leggibili (0.18)
 - [x] Import di schemi da PDF (SEE Electrical), numero filo attraverso i morsetti, colore del conduttore, rimandi con le pagine di fianco alla freccia (0.17)
 - [x] Numeri filo in un punto libero del filo, nuove frecce dei rimandi (0.16)
 - [x] Cartigli personalizzati con segnaposto e import DXF, immagine contatti in fondo alla pagina, contatti che interrompono il filo (0.15)

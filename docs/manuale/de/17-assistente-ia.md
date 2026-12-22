@@ -2,7 +2,7 @@
 
 Der KI-Assistent ist ein Kollege, den Sie in Ihrer Sprache bitten können, Teile des Schaltplans zu
 **erklären**, zu **prüfen** oder zu **zeichnen**. Er arbeitet mit **Claude** (Anthropic), **ChatGPT**
-(OpenAI) und **Gemini** (Google) und nutzt Ihre Konten. Er antwortet in der Sprache der Oberfläche.
+(OpenAI), **Gemini** (Google) und **MiniMax** und nutzt Ihre Konten. Er antwortet in der Sprache der Oberfläche.
 
 ![Der KI-Assistent](../img/en/assistente-ia.png)
 
@@ -59,7 +59,7 @@ diese; eine neue Nummer fügt eine Seite hinzu.
 
 ![Die Profile](../img/en/profili-ia.png)
 
-*Ein Profil je Assistent: beim ersten Start gibt es je eines für Claude, ChatGPT und Gemini.*
+*Ein Profil je Assistent: beim ersten Start gibt es je eines für Claude, ChatGPT, Gemini und MiniMax.*
 
 Jedes Profil hat einen Namen, einen Anbieter, eine Verbindungsart und ein Modell. Man kann mehrere Profile
 desselben Anbieters haben, zum Beispiel das private und das Firmenkonto.
@@ -74,6 +74,8 @@ Abonnement verbunden ist: kein API-Schlüssel, es wird das Kontingent des Abonne
 | Claude | Claude Code (`claude`) | Claude Pro oder Max | `claude`, dann `/login` |
 | ChatGPT | Codex CLI (`codex`) | ChatGPT Plus oder Pro | `codex login` |
 | Gemini | Gemini CLI (`gemini`) | Google-Konto | `gemini`, dann *Login with Google* |
+
+MiniMax hat keine offizielle CLI: Die Verbindung erfolgt mit dem API-Schlüssel.
 
 Der Befehl wird einmal im Terminal ausgeführt. Für ein **zweites Konto** desselben Anbieters geben Sie im
 Profil einen anderen **Kontoordner** an (zum Beispiel `~/.claude-lavoro`): das Fenster zeigt den genauen
@@ -90,6 +92,9 @@ Mit der Verbindung *API-Schlüssel* bezahlt man nach Verbrauch auf der Website d
 | Claude | console.anthropic.com |
 | ChatGPT | platform.openai.com |
 | Gemini | aistudio.google.com |
+| MiniMax | platform.minimaxi.com |
+
+Der MiniMax-Schlüssel gilt nur für eine Plattform (China oder International): OpenWiring probiert die richtigen Adressen selbst aus.
 
 Den Schlüssel ins Profil einfügen; *Auflisten* zeigt die mit diesem Schlüssel verfügbaren Modelle. In der
 Desktop-App wird der Schlüssel vom Betriebssystem **verschlüsselt** und bleibt nur auf diesem Computer.

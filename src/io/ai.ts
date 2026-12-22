@@ -1,10 +1,10 @@
-// Assistenti IA: Claude (Anthropic), ChatGPT (OpenAI) e Gemini (Google), ognuno con uno o più
-// profili. Un profilo usa la chiave API oppure, nell'app desktop, la CLI ufficiale con l'account
+// Assistenti IA: Claude (Anthropic), ChatGPT (OpenAI), Gemini (Google) e MiniMax, ognuno con uno o
+// più profili. Un profilo usa la chiave API oppure, nell'app desktop, la CLI ufficiale con l'account
 // già collegato sul computer (Claude Code, Codex, Gemini CLI): niente chiave, vale l'abbonamento.
 import { kvGet, kvSet } from './storage';
 import { uid } from '../model/geometry';
 
-export type AiProvider = 'claude' | 'openai' | 'gemini';
+export type AiProvider = 'claude' | 'openai' | 'gemini' | 'minimax';
 export type AiMode = 'cli' | 'api';
 
 export interface AiProfile {
@@ -21,9 +21,16 @@ export interface AiProfile {
   keyEnc?: boolean;
 }
 
-export const PROVIDERS: Record<AiProvider, {
-  name: string; company: string; cli: string; login: string; envDir: string; keyUrl: string; models: string[]; defaultModel: string;
-}> = {
+export interface AiProviderSpec {
+  name: string; company: string;
+  /** CLI ufficiale già collegata all'account: assente per i fornitori che hanno solo la chiave API */
+  cli?: string; login?: string; envDir?: string;
+  keyUrl: string; models: string[]; defaultModel: string;
+  /** Indirizzi dell'API: il primo è quello predefinito, gli altri sono alternative (MiniMax: Cina, Internazionale) */
+  apiBases?: string[];
+}
+
+export const PROVIDERS: Record<AiProvider, AiProviderSpec> = {
   claude: {
     name: 'Claude', company: 'Anthropic', cli: 'Claude Code (claude)', login: 'claude, poi /login', envDir: 'CLAUDE_CONFIG_DIR',
     keyUrl: 'https://console.anthropic.com/settings/keys', models: ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5'], defaultModel: 'claude-sonnet-5-5',
@@ -35,6 +42,13 @@ export const PROVIDERS: Record<AiProvider, {
   gemini: {
     name: 'Gemini', company: 'Google', cli: 'Gemini CLI (gemini)', login: 'gemini (scegli «Login with Google»)', envDir: 'HOME',
     keyUrl: 'https://aistudio.google.com/apikey', models: ['gemini-2.5-pro', 'gemini-2.5-flash'], defaultModel: 'gemini-2.5-pro',
+  },
+  // MiniMax: solo chiave API, con API compatibile con OpenAI (Cina o Internazionale)
+  minimax: {
+    name: 'MiniMax', company: 'MiniMax',
+    keyUrl: 'https://platform.minimaxi.com/user-center/basic-information/interface-key',
+    models: ['MiniMax-M4', 'MiniMax-M4-Highspeed', 'MiniMax-M3.1-Flash', 'MiniMax-M3', 'DeepSeek-Flash'], defaultModel: 'MiniMax-M4',
+    apiBases: ['https://api.minimax.cn/v1', 'https://api.minimax.io/v1'],
   },
 };
 
@@ -48,7 +62,9 @@ export async function loadProfiles(): Promise<AiProfile[]> {
   if (saved?.length) return saved;
   const mode: AiMode = cliAvailable() ? 'cli' : 'api';
   return (Object.keys(PROVIDERS) as AiProvider[]).map(p => ({
-    id: uid('ai'), name: `${PROVIDERS[p].name}${mode === 'cli' ? ' (account)' : ''}`, provider: p, mode,
+    id: uid('ai'), name: `${PROVIDERS[p].name}${mode === 'cli' && PROVIDERS[p].cli ? ' (account)' : ''}`, provider: p,
+    // I fornitori senza CLI (MiniMax) si collegano sempre con la chiave API
+    mode: PROVIDERS[p].cli ? mode : 'api',
   }));
 }
 
@@ -84,7 +100,9 @@ async function http(url: string, init: { method?: string; headers?: Record<strin
   if (status >= 400) {
     const d = data as { error?: { message?: string } | string } | undefined;
     const msg = typeof d?.error === 'string' ? d.error : d?.error?.message ?? text.slice(0, 300);
-    throw new Error(`${status === 401 || status === 403 ? 'Chiave API non valida o senza permessi' : `Errore ${status}`}: ${msg}`);
+    const e = new Error(`${status === 401 || status === 403 ? 'Chiave API non valida o senza permessi' : `Errore ${status}`}: ${msg}`) as Error & { status?: number };
+    e.status = status;
+    throw e;
   }
   return data;
 }
@@ -126,6 +144,27 @@ export async function aiAsk(p: AiProfile, system: string, messages: ChatMsg[], i
     }) as { choices: { message: { content: string } }[] };
     return { text: d.choices[0]?.message.content ?? '', ms: Date.now() - t0 };
   }
+  if (p.provider === 'minimax') {
+    // API compatibile con OpenAI: la chiave vale su una sola piattaforma, quindi si prova
+    // l'indirizzo predefinito e poi quello alternativo se il primo non risponde
+    let last: (Error & { status?: number }) | undefined;
+    for (const base of PROVIDERS.minimax.apiBases ?? []) {
+      try {
+        const d = await http(`${base}/chat/completions`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
+          body: JSON.stringify({ model, messages: [{ role: 'system', content: system }, ...messages.map(m => ({ role: m.role, content: m.text }))] }),
+        }) as { choices?: { message?: { content?: string; reasoning_content?: string } }[] };
+        const m = d.choices?.[0]?.message;
+        return { text: m?.content || m?.reasoning_content || '', ms: Date.now() - t0 };
+      } catch (e) {
+        last = e as Error & { status?: number };
+        // 401/403/404: l'indirizzo non è quello della piattaforma della chiave, si prova il successivo
+        if (![401, 403, 404].includes(last.status ?? 0)) throw last;
+      }
+    }
+    throw last ?? new Error('MiniMax non risponde');
+  }
   const d = await http(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
@@ -152,6 +191,16 @@ export async function listModels(p: AiProfile): Promise<string[]> {
     const d = await http('https://api.openai.com/v1/models', { headers: { authorization: `Bearer ${key}` } }) as { data: { id: string }[] };
     return d.data.map(m => m.id).filter(id => /^(gpt|o\d|chatgpt)/.test(id)).sort().reverse();
   }
+  if (p.provider === 'minimax') {
+    for (const base of PROVIDERS.minimax.apiBases ?? []) {
+      try {
+        const d = await http(`${base}/models`, { headers: { authorization: `Bearer ${key}` } }) as { data?: { id: string }[] };
+        const ids = (d.data ?? []).map(m => m.id).filter(Boolean);
+        if (ids.length) return ids.sort().reverse();
+      } catch { /* l'elenco non è disponibile: si propongono i modelli noti */ }
+    }
+    return PROVIDERS.minimax.models;
+  }
   const d = await http('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': key } }) as { models: { name: string; supportedGenerationMethods?: string[] }[] };
   return d.models.filter(m => m.supportedGenerationMethods?.includes('generateContent')).map(m => m.name.replace(/^models\//, ''));
 }
@@ -167,5 +216,5 @@ export async function checkCli(p: AiProfile): Promise<{ ok: boolean; version?: s
 export function loginCommand(p: AiProfile): string {
   const spec = PROVIDERS[p.provider];
   const dir = p.configDir?.trim();
-  return `${dir ? `${spec.envDir}=${dir} ` : ''}${spec.login}`;
+  return `${dir && spec.envDir ? `${spec.envDir}=${dir} ` : ''}${spec.login ?? ''}`;
 }

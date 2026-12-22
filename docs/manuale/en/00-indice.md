@@ -29,7 +29,7 @@ looked up when needed.
 | 14 | [Lists and automatic pages](14-liste-e-pagine-automatiche.md) | bill of materials, purchase list, lists, list pages, labels |
 | 15 | [Check, search and revisions](15-verifica-ricerca-revisioni.md) | project checks, find and replace, revisions, comparison |
 | 16 | [Schematic languages](16-lingue.md) | dictionary, schematics in English and German, two languages together |
-| 17 | [AI assistant](17-assistente-ia.md) | Claude, ChatGPT and Gemini in the program, text format |
+| 17 | [AI assistant](17-assistente-ia.md) | Claude, ChatGPT, Gemini and MiniMax in the program, text format |
 | 18 | [Import and export](18-import-export.md) | PDF, printing, DXF, Excel, import from SEE Electrical, EPLAN, QElectroTech |
 | 19 | [Command line and agents](19-riga-di-comando.md) | `npm run cli` commands, guide for AI agents |
 | 20 | [Shortcuts, files and problems](20-scorciatoie-e-problemi.md) | keys, file formats, frequently asked questions |

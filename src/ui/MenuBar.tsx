@@ -232,7 +232,7 @@ export function buildMenus(s: State): { name: string; items: Item[] }[] {
         sep,
         { label: tx('Traduzioni…'), run: () => A.openReport('translations') },
         { label: tx('Proponi le traduzioni mancanti'), run: () => st().autoTranslate() },
-        { label: tx('Traduci con l\'assistente IA'), run: () => void A.aiTranslate(), title: tx('Claude, ChatGPT o Gemini traducono i testi mancanti; restano da verificare') },
+        { label: tx('Traduci con l\'assistente IA'), run: () => void A.aiTranslate(), title: tx('Claude, ChatGPT, Gemini o MiniMax traducono i testi mancanti; restano da verificare') },
         sep,
         { label: tx('Revisioni…'), run: () => st().setDialog('revisions') },
         { label: tx('Modifiche della revisione'), run: () => { st().setView('reports'); st().setReportTab('revision'); }, title: tx('Pagine e modifiche rispetto all\'ultima revisione rilasciata, con le note') },

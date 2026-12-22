@@ -27,7 +27,7 @@ cartiglio. Per ognuno ci sono la traduzione inglese, quella tedesca e dove compa
 | Comando | Come traduce |
 |---|---|
 | *Proponi traduzioni* | frase intera se è nel dizionario incluso, altrimenti parola per parola («Lampada guasto» → «Fault lamp») |
-| *Traduci con IA* | con l'assistente IA scelto (Claude, ChatGPT, Gemini), con la terminologia di settore ([capitolo 17](17-assistente-ia.md#tradurre-il-dizionario)) |
+| *Traduci con IA* | con l'assistente IA scelto (Claude, ChatGPT, Gemini, MiniMax), con la terminologia di settore ([capitolo 17](17-assistente-ia.md#tradurre-il-dizionario)) |
 
 Le traduzioni automatiche sono **evidenziate** come da verificare: si confermano con ✓ o modificandole.
 

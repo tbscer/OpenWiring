@@ -1,8 +1,8 @@
 # 17. Assistant IA
 
 L'assistant IA est un collègue à qui demander, dans votre langue, d'**expliquer**, de **vérifier** ou de
-**dessiner** des parties du schéma. Il fonctionne avec **Claude** (Anthropic), **ChatGPT** (OpenAI) et
-**Gemini** (Google), en utilisant vos comptes. Il répond dans la langue de l'interface.
+**dessiner** des parties du schéma. Il fonctionne avec **Claude** (Anthropic), **ChatGPT** (OpenAI), **Gemini** (Google) et
+**MiniMax**, en utilisant vos comptes. Il répond dans la langue de l'interface.
 
 ![L'assistant IA](../img/en/assistente-ia.png)
 
@@ -60,7 +60,7 @@ nouveau numéro ajoute une page.
 
 ![Les profils](../img/en/profili-ia.png)
 
-*Un profil par assistant : à la première utilisation il y en a un pour Claude, ChatGPT et Gemini.*
+*Un profil par assistant : à la première utilisation il y en a un pour Claude, ChatGPT, Gemini et MiniMax.*
 
 Chaque profil a un nom, un fournisseur, un mode de connexion et un modèle. On peut avoir plusieurs profils du
 même fournisseur, par exemple le compte personnel et celui de l'entreprise.
@@ -75,6 +75,8 @@ abonnement : pas de clé API, on utilise le quota de l'abonnement.
 | Claude | Claude Code (`claude`) | Claude Pro ou Max | `claude`, puis `/login` |
 | ChatGPT | Codex CLI (`codex`) | ChatGPT Plus ou Pro | `codex login` |
 | Gemini | Gemini CLI (`gemini`) | compte Google | `gemini`, puis *Login with Google* |
+
+MiniMax n'a pas de CLI officielle : il se connecte avec la clé API.
 
 La commande s'exécute une fois dans le Terminal. Pour un **deuxième compte** du même fournisseur, indiquez
 dans le profil un **dossier du compte** différent (par exemple `~/.claude-lavoro`) : la fenêtre montre la
@@ -91,6 +93,9 @@ Avec la connexion *Clé API* on paie à l'usage sur le site du fournisseur :
 | Claude | console.anthropic.com |
 | ChatGPT | platform.openai.com |
 | Gemini | aistudio.google.com |
+| MiniMax | platform.minimaxi.com |
+
+La clé MiniMax ne vaut que sur une seule plateforme (Chine ou International) : OpenWiring essaie tout seul les bonnes adresses.
 
 Collez la clé dans le profil ; *Lister* montre les modèles disponibles avec cette clé. Dans l'application de
 bureau la clé est **chiffrée** par le système d'exploitation et reste uniquement sur cet ordinateur.

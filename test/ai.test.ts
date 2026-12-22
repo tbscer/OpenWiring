@@ -64,6 +64,23 @@ describe('chiamate alle API', () => {
     });
     expect((await aiAsk(prof('gemini'), 'S', [{ role: 'user', text: 'D' }, { role: 'assistant', text: 'R' }, { role: 'user', text: 'D2' }])).text).toBe('Ciao');
   });
+  it('MiniMax', async () => {
+    stub({ choices: [{ message: { content: 'Ciao' } }] }, (url, b, h) => {
+      expect(url).toBe('https://api.minimax.cn/v1/chat/completions');
+      expect(h.authorization).toBe('Bearer k');
+      expect((b.messages as { role: string }[])[0].role).toBe('system');
+    });
+    expect((await aiAsk(prof('minimax'), 'S', [{ role: 'user', text: 'D' }])).text).toBe('Ciao');
+  });
+  it('MiniMax: se l\'indirizzo non risponde si prova quello alternativo', async () => {
+    const fetchMock = vi.fn(async (url: string) => {
+      if (url.startsWith('https://api.minimax.cn')) return { status: 401, text: async () => 'login fail' };
+      return { status: 200, text: async () => JSON.stringify({ choices: [{ message: { content: 'Ciao' } }] }) };
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    expect((await aiAsk(prof('minimax'), 'S', [{ role: 'user', text: 'D' }])).text).toBe('Ciao');
+    expect(String(fetchMock.mock.calls[1][0])).toBe('https://api.minimax.io/v1/chat/completions');
+  });
   it('senza chiave spiega cosa manca', async () => {
     await expect(aiAsk({ ...prof('claude'), key: undefined }, 'S', [{ role: 'user', text: 'D' }])).rejects.toThrow(/chiave API/);
   });

@@ -28,7 +28,7 @@ erscheint.
 | Befehl | Wie er übersetzt |
 |---|---|
 | *Übersetzungen vorschlagen* | ganzer Satz, wenn er im mitgelieferten Wörterbuch steht, sonst Wort für Wort («Lampada guasto» → «Fault lamp») |
-| *Mit KI übersetzen* | mit dem gewählten KI-Assistenten (Claude, ChatGPT, Gemini), mit der Fachterminologie ([Kapitel 17](17-assistente-ia.md#das-wörterbuch-übersetzen)) |
+| *Mit KI übersetzen* | mit dem gewählten KI-Assistenten (Claude, ChatGPT, Gemini, MiniMax), mit der Fachterminologie ([Kapitel 17](17-assistente-ia.md#das-wörterbuch-übersetzen)) |
 
 Automatische Übersetzungen sind als zu prüfen **hervorgehoben**: man bestätigt sie mit ✓ oder indem man sie
 bearbeitet.

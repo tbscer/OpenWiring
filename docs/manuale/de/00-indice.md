@@ -30,7 +30,7 @@ Für den Einstieg genügen die Kapitel 1–3: in einer halben Stunde ist der ers
 | 14 | [Listen und automatische Seiten](14-liste-e-pagine-automatiche.md) | Stückliste, Einkaufsliste, Listen, Listenseiten, Etiketten |
 | 15 | [Prüfung, Suche und Revisionen](15-verifica-ricerca-revisioni.md) | Projektprüfung, Suchen und Ersetzen, Revisionen, Vergleich |
 | 16 | [Sprachen der Schaltpläne](16-lingue.md) | Wörterbuch, Schaltpläne auf Englisch und Deutsch, zwei Sprachen zugleich |
-| 17 | [KI-Assistent](17-assistente-ia.md) | Claude, ChatGPT und Gemini im Programm, Textformat |
+| 17 | [KI-Assistent](17-assistente-ia.md) | Claude, ChatGPT, Gemini und MiniMax im Programm, Textformat |
 | 18 | [Import und Export](18-import-export.md) | PDF, Drucken, DXF, Excel, Import aus SEE Electrical, EPLAN, QElectroTech |
 | 19 | [Kommandozeile und Agenten](19-riga-di-comando.md) | Befehle `npm run cli`, Leitfaden für KI-Agenten |
 | 20 | [Tastenkürzel, Dateien und Probleme](20-scorciatoie-e-problemi.md) | Tasten, Dateiformate, häufige Fragen |

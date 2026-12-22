@@ -27,7 +27,7 @@ each one there are the English translation, the German one and where it appears.
 | Command | How it translates |
 |---|---|
 | *Suggest translations* | whole sentence if it is in the included dictionary, otherwise word by word («Lampada guasto» → «Fault lamp») |
-| *Translate with AI* | with the chosen AI assistant (Claude, ChatGPT, Gemini), with the industry terminology ([chapter 17](17-assistente-ia.md#translating-the-dictionary)) |
+| *Translate with AI* | with the chosen AI assistant (Claude, ChatGPT, Gemini, MiniMax), with the industry terminology ([chapter 17](17-assistente-ia.md#translating-the-dictionary)) |
 
 Automatic translations are **highlighted** as to be checked: they are confirmed with ✓ or by editing them.
 

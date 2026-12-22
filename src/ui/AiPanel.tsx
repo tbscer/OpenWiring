@@ -1,5 +1,5 @@
 // Assistente IA integrato: pannello laterale (lo schema resta visibile e modificabile) con la
-// conversazione, il profilo scelto (Claude, ChatGPT, Gemini; account o chiave API) e il contesto.
+// conversazione, il profilo scelto (Claude, ChatGPT, Gemini, MiniMax; account o chiave API) e il contesto.
 // Le pagine proposte dall'assistente si controllano e si applicano con un clic (annullabile).
 import { useEffect, useRef, useState } from 'react';
 import { useStore } from '../model/store';
