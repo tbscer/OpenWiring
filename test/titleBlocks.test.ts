@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { exampleProject } from '../src/model/example';
 import { titleBlockPrims, templateFor, fillTitleText, placeholderValues, BUILTIN_TITLE_BLOCKS } from '../src/model/titleBlocks';
+import { builtinTranslation } from '../src/model/i18n';
 import { dxfToPrims } from '../src/io/dxfImport';
 import { pageToDxf } from '../src/io/dxf';
 
@@ -60,6 +61,35 @@ describe('cartigli', () => {
     const dxf = pageToDxf(p, p.pages[1]);
     expect(dxf).toContain('CARTIGLIO');
     expect(dxf).toContain(p.pages[1].title);
+  });
+  it('ogni cartiglio incluso ha i testi fissi nelle tre lingue', () => {
+    // Le etichette fisse dei cartigli devono esistere nel dizionario incluso, altrimenti
+    // restano in italiano anche quando la lingua degli schemi è un'altra (es. cinese)
+    for (const tpl of BUILTIN_TITLE_BLOCKS) {
+      for (const q of tpl.prims) {
+        if (q.t !== 'text') continue;
+        const conSegnaposto = q.s.includes('{');
+        const fisso = q.s.replace(/\{[^{}]*(\|\{?[^{}]*\}?)?\}/g, '').replace(/\s+/g, ' ').trim();
+        if (!/\p{L}/u.test(fisso)) continue;
+        // le sigle delle norme (EN 61439-2, IEC 81346…) restano come sono
+        if (/^(EN|IEC|ISO|UNI|DM|CEI)[\s-]*\d/i.test(fisso)) continue;
+        // con i segnaposto viene tradotta la prima parola (es. «Pag. {n}/{totale}»), altrimenti tutto il testo
+        const chiave = conSegnaposto ? fisso.split(' ')[0] : fisso;
+        for (const lang of ['en', 'de', 'zh'] as const) {
+          expect(builtinTranslation(chiave, lang), `${tpl.id}: «${q.s}» (${lang})`).toBeTruthy();
+        }
+      }
+    }
+  });
+  it('il cartiglio in cinese non lascia etichette in italiano', () => {
+    const p = exampleProject();
+    p.languages = { display: 'zh' };
+    p.titleBlock = { templateId: 'macchina' };
+    const t = texts(p, 0);
+    expect(t).toContain('机器'); // Macchina
+    expect(t).toContain('出厂编号'); // Matricola
+    expect(t.some(s => s.includes('Macchina'))).toBe(false);
+    expect(t.some(s => s.includes('Matricola'))).toBe(false);
   });
 });
 

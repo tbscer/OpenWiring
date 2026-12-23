@@ -346,6 +346,20 @@ const PH = /\{([^{}|]+)(?:\|((?:[^{}]|\{[^{}]*\})*))?\}/g;
 const INNER = /\{([^{}|]+)\}/g;
 
 /**
+ * Traduce un pezzo di testo fisso del cartiglio (es. «Pag.» o «Data / Autore») nella lingua
+ * degli schemi; i simboli e i numeri restano come sono.
+ */
+function translateFixedPart(p: Project, seg: string): string {
+  const i = seg.search(/\S/);
+  if (i < 0) return seg;
+  const lead = seg.slice(0, i);
+  const core = seg.slice(i).trimEnd();
+  const trail = seg.slice(i + core.length);
+  if (!/\p{L}/u.test(core)) return seg;
+  return lead + translateFixed(p, core) + trail;
+}
+
+/**
  * Testo del cartiglio con i segnaposto riempiti. Un testo fatto di soli segnaposto vuoti sparisce
  * (es. "Rev. {revisione}" senza revisione); le parti fisse vengono tradotte.
  */
@@ -353,22 +367,24 @@ export function fillTitleText(p: Project, s: string, value: (key: string) => str
   const { t } = translator(p);
   if (!s.includes('{')) return t(s);
   let any = false, filled = false;
-  const out = s.replace(PH, (whole, key: string, fallback?: string) => {
+  let out = '', last = 0;
+  for (const m of s.matchAll(PH)) {
+    out += translateFixedPart(p, s.slice(last, m.index));
+    last = m.index + m[0].length;
     any = true;
-    const v = value(key.trim());
+    const key = m[1].trim(), fallback = m[2];
+    const v = value(key);
     // Segnaposto sconosciuto: resta scritto com'è, così si vede che va corretto
-    if (v === undefined) { filled = true; return whole; }
-    if (v) { filled = true; return v; }
+    if (v === undefined) { filled = true; out += m[0]; continue; }
+    if (v) { filled = true; out += v; continue; }
     if (fallback !== undefined) {
       const f = fallback.replace(INNER, (w, k: string) => value(k.trim()) ?? w);
-      if (f) { filled = true; return f; }
+      if (f) { filled = true; out += translateFixedPart(p, f); continue; }
     }
-    return '';
-  });
+  }
+  out += translateFixedPart(p, s.slice(last));
   if (any && !filled) return '';
-  // Parola fissa iniziale (es. "Pag.", "Dis.") nella lingua del progetto
-  if ((p.languages?.display ?? 'it') === 'it') return out;
-  return out.replace(/^([\p{L}.]+)(?=\s)/u, w => translateFixed(p, w));
+  return out;
 }
 
 /** Grafica del cartiglio di una pagina, nelle coordinate dell'area (testi già riempiti) */
