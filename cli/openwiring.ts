@@ -28,6 +28,7 @@ const HELP = `OpenWiring — riga di comando
                                                          aperta se il controllo da agenti è acceso, altrimenti su un progetto in memoria
 
   --json              uscita in JSON · codice di uscita 1 se ci sono errori
+  --lingua <it|zh>    lingua della guida per gli agenti e del testo di aiuto (italiano di default)
   --simboli <cartella> libreria dei simboli dell'utente (un file .ecsym per simbolo, sottocartelle = gruppi);
                       se manca: variabile OPENWIRING_SIMBOLI, la cartella scelta nell'app, ~/Documents/OpenWiring/Simboli
   --tutti             nel catalogo anche i simboli importati in blocco (QElectroTech, macro EPLAN)`;
@@ -35,7 +36,9 @@ const HELP = `OpenWiring — riga di comando
 const args = process.argv.slice(2);
 const json = args.includes('--json');
 const flag = (name: string) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
-const pos = args.filter((a, i) => !a.startsWith('-') && !['--pagine', '-o', '--simboli', '--in'].includes(args[i - 1] ?? ''));
+const pos = args.filter((a, i) => !a.startsWith('-') && !['--pagine', '-o', '--simboli', '--in', '--lingua'].includes(args[i - 1] ?? ''));
+/** Lingua del testo per gli agenti: solo il cinese semplificato ha una traduzione */
+const lang = flag('--lingua') === 'zh' ? 'zh' as const : 'it' as const;
 const [cmd, a1, a2] = pos;
 
 function load(path: string | undefined, allowNew = false): Project {
@@ -169,7 +172,7 @@ function main(): number | Promise<number> {
       const p = load(a1);
       const list = flag('--pagine')?.split(',').map(s => s.trim());
       const ids = list ? p.pages.filter(x => list.includes(x.name)).map(x => x.id) : undefined;
-      process.stdout.write(pagesToText(p, { pageIds: ids, catalog: args.includes('--catalogo'), librarySymbols: lib }));
+      process.stdout.write(pagesToText(p, { pageIds: ids, catalog: args.includes('--catalogo'), librarySymbols: lib, lang }));
       return 0;
     }
     case 'controlla':
@@ -197,7 +200,7 @@ function main(): number | Promise<number> {
       return issues.some(i => i.level === 'error') ? 1 : 0;
     }
     case 'catalogo': process.stdout.write(symbolCatalog(load(a1), lib, args.includes('--tutti'))); return 0;
-    case 'guida': process.stdout.write(agentGuide(a1 ? load(a1) : undefined, lib)); return 0;
+    case 'guida': process.stdout.write(agentGuide(a1 ? load(a1) : undefined, lib, lang)); return 0;
     default: console.log(HELP); return cmd && cmd !== 'aiuto' ? 2 : 0;
   }
 }

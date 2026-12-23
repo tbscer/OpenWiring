@@ -127,6 +127,97 @@ export const TEXT_HELP = `# OpenWiring testo v1 — pagine di schema in formato 
 #     legata con un righino alla fine della riga, il secondo punto)
 `;
 
+/** Stessa sintassi in cinese semplificato: la guida per gli agenti e l'esportazione del testo la usano */
+export const TEXT_HELP_ZH = `# OpenWiring 文本 v1 — 文本格式的原理图页面
+# 每个元素一行；“#” 开始一行注释。坐标为 A3 图纸上的毫米数（${PAGE_W}×${PAGE_H}），
+# 原点在左上角，y 轴向下，网格 4 mm；绘图区 x 20…410，y 10…252。
+#
+# 项目数据（可选行，放在页面之前；按名字更新或创建同名数据）：
+# progetto [nome="…"] [descr="…"] [ditta="…"] [cliente="…"] [disegno=…] [autore=…] [rev=…] [data=AAAA-MM-GG]
+# luogo +<codice> "<nome>" [tipo="Quadro elettrico|Pulsantiera|Bordo macchina|Cassetta di derivazione|Campo|Altro"]
+# cavo -<sigla> [tipo=FG16OR16] [sezione=1,5] [conduttori="BN BK GY GNYE"] [lunghezza=15] [da=…] [a=…]
+#     [descr="…"] [articolo=…] [marcatura=numeri|colori] [pezzi=si|no] [pindi=-510NG1] [articoli='[{"partNr":"…","qty":2}]'] [schermato] [coppie]
+#     pindi：带一体式连接器的器件，从第 n 号端子引出的导线取电缆的第 n 根导体。
+# morsettiera -<sigla> [articolo=…] [fermo=… fermi=2] [piastra=… piastre=1] [ponticello=…] [separatore=…]
+#     [riserve="11 12"] [articoliriserve="11=WDU 2.5"] [separatori="3 7"] [ponticelli="pettine:1,2,3 | fisso:4,5:WQV 2.5/2"]
+#     [accessori="[{\\"partNr\\":\\"TS35\\",\\"qty\\":1,\\"note\\":\\"guida 1 m\\"}]"]   （引号内的 JSON，里面的引号写成 \\"）
+# connettore -<sigla> [tipo=ilme-cne-16] [genere=M|F|MF] [pin=16] [descr="…"] [custodia="…"]
+#     （类型：ilme-ck-03…12、ilme-cne-06/10/16/24、ilme-cse-…、ilme-cqe-10/18/32/46、ilme-cdd-24/42/72/108；
+#     图上的针脚是符号 conn_male / conn_female / conn_pair，位号为 -X10:1 … -X10:PE）
+# simbolodef <id> "<nome>" lettera=U [ruolo=dispositivo|bobina|contatto] [categoria="…"]
+#     pin="L1:0,0 L2:8,0 L3:16,0 U:0,24 V:8,24 W:16,24"   （名称:相对坐标；y=0 在最上面，越靠下越下面）
+#     为目录里没有的元件创建一个方框符号，并指定连接点（变频器、电阻、两线传感器…），
+#     之后用 "simbolo <id> …" 调用。
+# ripartitore -<sigla> tipo=barra|morsetti|terra gruppi="L1:35:6x4,5 | L2:35:6x4,5" [descr="…"] [articolo=…]
+#     端子板（例如 Cembre DB100-6/4）、分线端子或接地母排（tipo=terra，例如
+#     gruppi="PE:35:10x16"，一个出线孔）：每个组（极或进线端子）写成 名称:最大进线截面:各出线最大截面
+#     （4,5;4,5;6 或 6x4,5，未标时为 «-»）。图上每个组是符号 rip:<sigla>:<gruppo>（例如 rip:Q50:L1），
+#     进线 «in» 在上，各出线 /o1、/o2… 在下每隔 8 mm（名字 L1.1、L1.2…）。
+# scheda -<sigla> tipo=<tipo di scheda PLC> [stazione=PLC1] [descr="…"] [articolo=…]
+#     或者 tipo=custom nome="…" canali="DI=16;DO=16;AI=0;AO=0"   （类型见目录）
+#
+# pagina <numero> "<titolo>" [tipo=schema|unifilare|rete] [luogo=<codice>]
+#     导入时，页码相同的页面被整页替换；新的页码会新建一页。文本里没有的页面保持原样。
+# simbolo <id> <sigla> @x,y [rot=0|90|180|270] [specchio] [descr="…"] [dati="…"] [articolo=…]
+#     [costruttore=…] [tipo=…] [ordine=…] [note="…"] [luogo=…] [funzione=…] [canale=DI0]
+#     [variabile=…] [commento="…"] [ip=…] [indirizzo=…] [pin="1=13;2=14"] [numerofilo=passa|cambia]
+#     [testi=si|no] [immaginecontatti=sotto|simbolo] [versotesti=auto|parallelo|perpendicolare]
+#     [tabellasotto=-K1]   （接在同页 -K1 材料表下面的材料表；表格随程序一起写出）
+#     [mostra con mostra={"parts":true})
+#     [articoli=JSON] [proprieta=JSON] [mostra=JSON] [postesti=JSON] [interfacce=JSON]   （附加物料、属性、
+#     显示/隐藏的文本和移动过的文本：由程序写出，不需要就原样保留）
+#     <id> 是符号的标识（见目录）；<sigla> 带短横线：-2K1、-X1:3；
+#     "-?" 表示自动分配的新位号；电位和交叉引用不带短横线：L1、PE、+24V、0V。
+#     与线圈同位号的触点就是它的触点（13-14、21-22… 自动编号）。
+#     numerofilo：线号穿过该元件而不改变（端子默认为此）。
+#     交叉引用（link = 出发，link_in = 到达）：con=<pagina> 把该引用与那一页上同名反向的引用配对
+#     （若那一页有多个则用 con=<pagina>@x,y）；con=- 让它没有对应（出发就到此为止，写成 «//»）；
+#     con=? 让它等待尚未画出的对应（不会自动配对）；不带 con= 时按名字配对。
+#     stella（仅出发）：与所有同名的到达相连。
+#     coppia=<pagina>@x,y：该符号只是同一位号触点的示意画法（成对引用，例如断路器旁边的辅助触点）：
+#     不作连接。afianco：配合 coppia= 时，示意画法会自动放到设备旁边；
+#     ridotta：配合 coppia= 时只画触点小图、端子和页码，没有位号（rot=0 竖排，rot=90 横排）；
+#     hcoppia=1,5 是其文本高度（mm）。
+# filo x,y x,y [x,y…] [sezione=1,5] [colore=BU] [n=2.01] [bus=Profinet] [cavo=5W1]
+#     [tipocavo="…"] [lunghezza=10] [articolocavo=…] [articolicavo='[{"partNr":"…","qty":2}]'] [poli=3] [testo="3/N/PE ~400 V"]
+#     [busfili=<nome>|_] [articolobus=<articolo cavo>] [cond1=L1] [cond2=L1]   （多导体总线，bus 模式：总线名，
+#     «_» 表示没有名字；cond1/cond2 是导线首/末端所接的总线导体）
+#     [hcond=2,5] [colorecond=#0050c0]   （多导体总线：导线接入处导体名称的高度和颜色）
+#     [linea=dash|dashdot|dot] [spessore=0,5]   （线型和线宽（mm，按图面比例））
+#     [tipo=H07V-K] [hnumero=2,5] [colorenumero=#c00000] [lineetta=12] [scorta=si] [posnumeri=JSON] [mostra=JSON] [proprieta=JSON]
+#     （scorta=si：备用导体，没有线号；接到的端子保持为备用位）
+#     [conduttore=W1:BN] [fissato=W1:3]   （电缆 -W1 的某根导体标在这根导线上：手工指定，或由自动编号
+#     固定下来而不变；多根电缆用 «;» 分隔）
+#     [nodo1=sinistra|destra|su|giu] [nodo2=…]   （T 形节点的方向，在导线首/末端上：接出的支腿
+#     属于穿行的那一段，按接线顺序确定）
+#     线段只能是水平或垂直；一根导线连接的是它起点或终点所在的连接点，
+#     以及终止在它的顶点或线段中间的另一根导线（T 形连接）。
+# ordine <estremo> <estremo> [<estremo>…]   （手工指定某个导体的接线顺序，串成链：
+#     例如 ordine -Q50:L1.1 -1K1:1 -1K2:1；端点写法同 collega，也可跨页）
+# collega <estremo> <estremo> [via x,y …] [stessi attributi di filo]
+#     端点：-2K1:A1（位号:连接点）、-X1:3/2（位号/符号的针脚号，例如端子的 /1 在上、/2 在下）、
+#     L1 或 +24V（电位/交叉引用），也可以是 x,y。
+#     没写连接点时用离另一端最近的那个。走线为 L 形。
+# testo @x,y [h=3] [l=60] [rot=90] [allinea=sinistra|centro|destra] "<testo>"   （l：文本框宽度（mm），自动换行）
+# blocco tensioni @x,y   （«图中使用的电压»表格，左上角对齐）
+# blocco stazione @x,y ["PLC1"]   （I/O 岛缩略图，箭头指向本页用到的模块；不写名字就是本页的站）
+# blocco revisioni @x,y [colonne=16]   （图纸版本状态，通常在封面上：每张图下方是最后一次改它的版本）
+# nonmontato @x,y <larghezza>x<altezza>   （灰色框：框内的部分仍留在图上但不安装：不出现在材料清单、标牌和列表里）
+# riquadro +<luogo> @x,y <larghezza>x<altezza> [scritta=dx,dy] [solosigla[=no]] [aspetto="linea=#c00;spessore=0,3;h=2,8;testo=#000"]   （位置框；scritta 相对左上角）
+# lineacavo -<sigla> x,y x,y [principale] [testi="sigla=si;tipo=no;sezione=no;descrizione=no;conduttori=si"]
+#     [posizione=prima|dopo|sopra-inizio|sopra-fine|sotto-inizio|sotto-fine] [spostamento=x,y]
+#     [schermo=fine|inizio|nessuno] [altezzaschermo=4,4] [nomi=orizzontali|verticali] [aspetto="linea=#c00;spessore=0,3;h=2,6;testo=#000"]
+#     电缆的定义线，横穿各根导线。principale：带上类型和截面（同一根电缆的其他线默认只显示位号）；
+#     schermo：屏蔽的接出位置（屏蔽电缆）。
+# sezionefili x,y x,y sezione=2,5 [scritta=x,y]   （横穿各导线的一行：截面适用于全部；文字用一小段引线
+#     连在行的末端，也就是第二个点）
+`;
+
+/** Testo di aiuto della sintassi nella lingua scelta (italiano di default, cinese semplificato) */
+export function textHelp(lang: 'it' | 'zh' = 'it'): string {
+  return lang === 'zh' ? TEXT_HELP_ZH : TEXT_HELP;
+}
+
 const num = (v: number) => String(Math.round(v * 100) / 100);
 /** Dati strutturati (posizioni dei testi, proprietà, articoli aggiuntivi…) scritti come JSON tra virgolette */
 const json = (v: unknown) => q(JSON.stringify(v));
@@ -243,6 +334,8 @@ export interface TextExportOptions {
   librarySymbols?: SymbolDef[];
   /** Righe progetto/luogo/cavo/scheda in testa (di serie solo esportando tutte le pagine) */
   projectData?: boolean;
+  /** Lingua del testo di aiuto in testa (italiano di default, cinese semplificato) */
+  lang?: 'it' | 'zh';
 }
 
 const INFO_KEYS: [string, keyof ProjectInfo][] = [['nome', 'name'], ['descr', 'description'], ['ditta', 'company'], ['cliente', 'customer'], ['disegno', 'drawingNr'], ['autore', 'author'], ['rev', 'revision'], ['data', 'date']];
@@ -339,7 +432,7 @@ export function pagesToText(project: Project, opts: TextExportOptions = {}): str
     return `${bare(o.page.name)}${twins.length > 1 ? `@${pt(o.inst)}` : ''}`;
   };
   const orders = orderLines(project, labels);
-  const out: string[] = [TEXT_HELP, `# Progetto: ${project.info.name}${project.info.drawingNr ? ` · ${project.info.drawingNr}` : ''}`, ''];
+  const out: string[] = [textHelp(opts.lang), `# Progetto: ${project.info.name}${project.info.drawingNr ? ` · ${project.info.drawingNr}` : ''}`, ''];
   if (opts.projectData ?? !opts.pageIds) out.push(...projectSection(project), '');
   for (const page of project.pages) {
     if (opts.pageIds && !opts.pageIds.includes(page.id)) continue;

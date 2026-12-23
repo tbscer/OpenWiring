@@ -2,7 +2,7 @@
 // guida e catalogo dei simboli, controlli), estrazione delle pagine dalla risposta e
 // traduzione del dizionario.
 import type { Project, SymbolDef, Part, Lang } from './types';
-import { agentGuide } from './agentGuide';
+import { agentGuide, guideLang } from './agentGuide';
 import { tn, uiLang, UI_LANG_NAME_IT } from '../i18n/ui';
 import { pagesToText } from './textFormat';
 import { checkProject, acceptedOf } from './checks';
@@ -53,7 +53,7 @@ export function assistantSystem(c: AiContext): string {
     return `${head}\n\nL'utente ha domande sull'uso del programma. Rispondi con i nomi esatti di menu e comandi presi dal manuale qui sotto; se una funzione non c'è, dillo.\n\n<manuale>\n${manualText()}\n</manuale>`;
   }
   const page = project.pages.find(p => p.id === c.pageId);
-  const text = pagesToText(project, { pageIds: c.scope === 'page' ? [c.pageId] : undefined, catalog: false, librarySymbols: c.librarySymbols, projectData: c.scope === 'all' });
+  const text = pagesToText(project, { pageIds: c.scope === 'page' ? [c.pageId] : undefined, catalog: false, librarySymbols: c.librarySymbols, projectData: c.scope === 'all', lang: guideLang() });
   const issues = checkProject(project, c.library).filter(i => i.level !== 'info' && !acceptedOf(project, i) && (c.scope === 'all' || i.pageId === c.pageId));
   const checks = issues.length
     ? issues.slice(0, 60).map(i => `- [${i.level === 'error' ? 'errore' : 'avviso'}] ${i.loc ? `/${i.loc} ` : ''}${i.kind}: ${i.msg}`).join('\n') + (issues.length > 60 ? `\n- … altri ${issues.length - 60}` : '')
@@ -63,7 +63,7 @@ export function assistantSystem(c: AiContext): string {
 ${EDIT_RULES}
 
 <guida>
-${agentGuide(project, c.librarySymbols)}
+${agentGuide(project, c.librarySymbols, guideLang())}
 </guida>
 
 <pagine ambito="${c.scope === 'page' ? `pagina corrente ${page?.name ?? ''}` : 'tutto il progetto'}">

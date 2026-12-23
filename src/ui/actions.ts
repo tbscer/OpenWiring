@@ -914,8 +914,9 @@ export function stepPage(d: number) {
 
 /** Guida per agenti di intelligenza artificiale (Markdown) con il catalogo dei simboli del progetto */
 export async function saveAgentGuide() {
-  const { agentGuide } = await import('../model/agentGuide');
-  const p = await saveFile('OpenWiring_guida_agenti_IA.md', agentGuide(st().project, st().symbolLibrary), [{ name: 'Markdown', extensions: ['md'] }]);
+  const { agentGuide, guideLang } = await import('../model/agentGuide');
+  const lang = guideLang();
+  const p = await saveFile(`OpenWiring_guida_agenti_IA${lang === 'zh' ? '_zh' : ''}.md`, agentGuide(st().project, st().symbolLibrary, lang), [{ name: 'Markdown', extensions: ['md'] }]);
   if (p) st().logMsg(tx('Guida per agenti IA salvata: {0}', p));
 }
 

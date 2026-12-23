@@ -56,7 +56,7 @@ export async function handleAgent(method: string, p: Params): Promise<unknown> {
   const lib = s.symbolLibrary;
   switch (method) {
     case 'info': return info();
-    case 'export': return { text: exportText(s.project, lib, { pages: strings(p.pages), catalog: !!p.catalog, projectData: p.projectData as boolean | undefined }) };
+    case 'export': return { text: exportText(s.project, lib, { pages: strings(p.pages), catalog: !!p.catalog, projectData: p.projectData as boolean | undefined, lang: p.lang === 'zh' ? 'zh' : 'it' }) };
     case 'check': return checkText(s.project, String(p.text ?? ''));
     case 'apply': {
       writable();
@@ -71,7 +71,7 @@ export async function handleAgent(method: string, p: Params): Promise<unknown> {
     }
     case 'verify': return verify(s.project, { pages: strings(p.pages), level: p.level as 'error' | 'warn' | 'info' | undefined });
     case 'catalog': return { text: catalog(s.project, lib, !!p.all) };
-    case 'guide': return { text: guide(s.project, lib) };
+    case 'guide': return { text: guide(s.project, lib, p.lang === 'zh' ? 'zh' : 'it') };
     case 'goto': return gotoPage(String(p.page ?? ''));
     case 'undo': { writable(); s.undo(); return { undo: st().past.length, redo: st().future.length }; }
     case 'redo': { writable(); s.redo(); return { undo: st().past.length, redo: st().future.length }; }

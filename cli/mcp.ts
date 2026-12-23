@@ -107,7 +107,7 @@ const TOOLS = [
   {
     name: 'guida',
     description: 'La guida completa per agenti IA: formato testo delle pagine (OpenWiring testo v1), regole, convenzioni del progettista e catalogo dei simboli. Leggila prima di scrivere pagine.',
-    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+    inputSchema: { type: 'object', properties: { lingua: { type: 'string', enum: ['it', 'zh'], description: 'Lingua della guida (italiano, cinese semplificato)' } }, additionalProperties: false },
   },
   {
     name: 'catalogo',
@@ -117,7 +117,7 @@ const TOOLS = [
   {
     name: 'esporta',
     description: 'Pagine del progetto in formato testo, da modificare e rimandare con `applica`. Una pagina riscritta sostituisce per intero quella con lo stesso numero: riscrivi tutti i suoi elementi con tutti gli attributi esportati.',
-    inputSchema: { type: 'object', properties: { pagine: pages, catalogo: { type: 'boolean', description: 'Aggiungi il catalogo dei simboli' }, dati_progetto: { type: 'boolean', description: 'Aggiungi i dati di progetto (predefinito: solo esportando tutte le pagine)' } }, additionalProperties: false },
+    inputSchema: { type: 'object', properties: { pagine: pages, catalogo: { type: 'boolean', description: 'Aggiungi il catalogo dei simboli' }, dati_progetto: { type: 'boolean', description: 'Aggiungi i dati di progetto (predefinito: solo esportando tutte le pagine)' }, lingua: { type: 'string', enum: ['it', 'zh'], description: 'Lingua del testo di aiuto in testa (italiano, cinese semplificato)' } }, additionalProperties: false },
   },
   {
     name: 'controlla',
@@ -181,10 +181,13 @@ async function callTool(s: Session, name: string, a: Json): Promise<Content[]> {
         ...projectSummary(s.project), file: s.file, dirty: s.dirty, undo: s.past.length, redo: s.future.length,
       });
     }
-    case 'guida': return text(app ? (await rpc(app, 'guide') as { text: string }).text : guide(s.project, s.library()));
+    case 'guida': {
+      const lang = a.lingua === 'zh' ? 'zh' as const : 'it' as const;
+      return text(app ? (await rpc(app, 'guide', { lang }) as { text: string }).text : guide(s.project, s.library(), lang));
+    }
     case 'catalogo': return text(app ? (await rpc(app, 'catalog', { all: !!a.tutti }) as { text: string }).text : catalog(s.project, s.library(), !!a.tutti));
     case 'esporta': {
-      const opts = { pages: pagesArg, catalog: !!a.catalogo, projectData: a.dati_progetto as boolean | undefined };
+      const opts = { pages: pagesArg, catalog: !!a.catalogo, projectData: a.dati_progetto as boolean | undefined, lang: a.lingua === 'zh' ? 'zh' as const : 'it' as const };
       return text(app ? (await rpc(app, 'export', opts) as { text: string }).text : exportText(s.project, s.library(), opts));
     }
     case 'controlla': return text(app ? await rpc(app, 'check', { text: String(a.testo ?? '') }) : checkText(s.project, String(a.testo ?? '')));

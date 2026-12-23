@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useStore } from '../model/store';
 import { pagesToText, importPagesText, type TextImportResult } from '../model/textFormat';
 import { checkProject } from '../model/checks';
-import { agentGuide } from '../model/agentGuide';
+import { agentGuide, guideLang } from '../model/agentGuide';
 import { openFiles, saveFile, safeName } from '../io/fileio';
 import { tx } from '../i18n/ui';
 
@@ -32,7 +32,7 @@ export function TextDialog() {
   if (!open) return null;
   const close = () => st().setDialog(null);
   const generate = () => {
-    setText(pagesToText(project, { pageIds: scope === 'current' ? [pageId] : undefined, catalog, librarySymbols: library }));
+    setText(pagesToText(project, { pageIds: scope === 'current' ? [pageId] : undefined, catalog, librarySymbols: library, lang: guideLang() }));
     setCheck(null); setNote('');
   };
   const copy = async (withPrompt: boolean) => {
@@ -79,7 +79,7 @@ export function TextDialog() {
           <button disabled={!text} onClick={() => void copy(true)} title={tx('Testo in un blocco di codice preceduto dalle istruzioni per l\'assistente')}>{tx('Copia con istruzioni per l\'IA')}</button>
           <button disabled={!text} onClick={() => void copy(false)}>{tx('Copia')}</button>
           <button disabled={!text} onClick={() => void saveFile(`${safeName(project.info.name)}_pagine.txt`, text, [{ name: 'Testo', extensions: ['txt'] }])}>{tx('Salva .txt')}</button>
-          <button onClick={() => void saveFile('OpenWiring_guida_agenti_IA.md', agentGuide(project, library), [{ name: 'Markdown', extensions: ['md'] }])}
+          <button onClick={() => void saveFile(`OpenWiring_guida_agenti_IA${guideLang() === 'zh' ? '_zh' : ''}.md`, agentGuide(project, library, guideLang()), [{ name: 'Markdown', extensions: ['md'] }])}
             title={tx('Guida completa (sintassi, regole, convenzioni, catalogo dei simboli, conversione da PDF) da dare a un agente di intelligenza artificiale')}>{tx('Guida per agenti (.md)')}</button>
           <span className="muted small">{note}</span>
         </div>

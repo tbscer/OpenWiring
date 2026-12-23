@@ -53,8 +53,8 @@ export function pageIdsOf(p: Project, names?: string[]): string[] | undefined {
   return p.pages.filter(x => names.includes(x.name)).map(x => x.id);
 }
 
-export function exportText(p: Project, lib: SymbolDef[], opts: { pages?: string[]; catalog?: boolean; projectData?: boolean } = {}): string {
-  return pagesToText(p, { pageIds: pageIdsOf(p, opts.pages), catalog: !!opts.catalog, librarySymbols: lib, projectData: opts.projectData });
+export function exportText(p: Project, lib: SymbolDef[], opts: { pages?: string[]; catalog?: boolean; projectData?: boolean; lang?: 'it' | 'zh' } = {}): string {
+  return pagesToText(p, { pageIds: pageIdsOf(p, opts.pages), catalog: !!opts.catalog, librarySymbols: lib, projectData: opts.projectData, lang: opts.lang });
 }
 
 /**
@@ -89,4 +89,4 @@ export function verify(p: Project, opts: { pages?: string[]; level?: Issue['leve
 }
 
 export const catalog = (p: Project, lib: SymbolDef[], all = false) => symbolCatalog(p, lib, all);
-export const guide = (p: Project | undefined, lib: SymbolDef[]) => agentGuide(p, lib);
+export const guide = (p: Project | undefined, lib: SymbolDef[], lang: 'it' | 'zh' = 'it') => agentGuide(p, lib, lang);
