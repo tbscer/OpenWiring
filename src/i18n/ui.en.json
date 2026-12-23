@@ -1420,6 +1420,7 @@
   "Terra di protezione PE": "Protective earth PE",
   "testi ·": "texts ·",
   "Testi del componente": "Component texts",
+  "Testo mostrato nella lingua degli schemi; per cambiarlo scrivi qui": "Text shown in the drawing language; type here to change it",
   "Testo": "Text",
   "Testo applicato: {0}, {1} elementi": "Text applied: {0}, {1} elements",
   "Testo da incollare in una lista di variabili globali (GVL) di CODESYS": "Text to paste into a CODESYS global variable list (GVL)",

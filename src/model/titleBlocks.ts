@@ -360,6 +360,21 @@ function translateFixedPart(p: Project, seg: string): string {
 }
 
 /**
+ * Traduce i pezzi fissi di un testo del cartiglio (es. «Pag.» o «Macchina») nella lingua degli
+ * schemi, lasciando i segnaposto come sono: serve all'editor, che mostra il modello come appare
+ * nel disegno ma deve tenere nel file i testi neutri (le etichette fisse restano in italiano).
+ */
+export function translateTitleText(p: Project, s: string): string {
+  if (!s.includes('{')) return translateFixedPart(p, s);
+  let out = '', last = 0;
+  for (const m of s.matchAll(PH)) {
+    out += translateFixedPart(p, s.slice(last, m.index)) + m[0];
+    last = m.index + m[0].length;
+  }
+  return out + translateFixedPart(p, s.slice(last));
+}
+
+/**
  * Testo del cartiglio con i segnaposto riempiti. Un testo fatto di soli segnaposto vuoti sparisce
  * (es. "Rev. {revisione}" senza revisione); le parti fisse vengono tradotte.
  */

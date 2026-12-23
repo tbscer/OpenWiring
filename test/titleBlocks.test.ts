@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { exampleProject } from '../src/model/example';
-import { titleBlockPrims, templateFor, fillTitleText, placeholderValues, BUILTIN_TITLE_BLOCKS } from '../src/model/titleBlocks';
+import { titleBlockPrims, templateFor, fillTitleText, placeholderValues, translateTitleText, BUILTIN_TITLE_BLOCKS } from '../src/model/titleBlocks';
 import { builtinTranslation } from '../src/model/i18n';
 import { dxfToPrims } from '../src/io/dxfImport';
 import { pageToDxf } from '../src/io/dxf';
@@ -90,6 +90,16 @@ describe('cartigli', () => {
     expect(t).toContain('出厂编号'); // Matricola
     expect(t.some(s => s.includes('Macchina'))).toBe(false);
     expect(t.some(s => s.includes('Matricola'))).toBe(false);
+  });
+  it('nell\'editor i testi fissi seguono la lingua degli schemi, i segnaposto restano', () => {
+    const p = exampleProject();
+    p.languages = { display: 'zh' };
+    expect(translateTitleText(p, 'Macchina')).toBe('机器');
+    expect(translateTitleText(p, 'Pag. {n}/{totale}')).toBe('页 {n}/{totale}');
+    expect(translateTitleText(p, '{campo:Macchina|{progetto}}')).toBe('{campo:Macchina|{progetto}}');
+    expect(translateTitleText(p, 'Testo nuovo')).toBe('Testo nuovo');
+    p.languages = { display: 'en' };
+    expect(translateTitleText(p, 'Macchina')).toBe('Machine');
   });
 });
 

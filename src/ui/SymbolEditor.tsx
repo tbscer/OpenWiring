@@ -12,7 +12,7 @@ import { SymbolPreview } from './SymbolLibrary';
 import { getGridSize, distToSegment, primBounds, pinLabelPlace, readableText, toWorld } from '../model/geometry';
 import { placeableTexts, textPlace } from '../model/symbolTexts';
 import { BUILTIN_SYMBOLS } from '../model/symbols';
-import { TB_AREA, TB_PLACEHOLDERS, fillTitleText, placeholderValues } from '../model/titleBlocks';
+import { TB_AREA, TB_PLACEHOLDERS, fillTitleText, placeholderValues, translateTitleText } from '../model/titleBlocks';
 import { dxfToPrims, dxfSymbolInfo, dxfSymbolPrims } from '../io/dxfImport';
 import { openFiles } from '../io/fileio';
 import { setEditorDirty } from './editorDirty';
@@ -1138,9 +1138,14 @@ export function SymbolEditor() {
   const page = project.pages.find(x => x.id === pageId) ?? project.pages[0];
   const values = isTb && withData && page ? placeholderValues(project, page, project.pages.indexOf(page)) : undefined;
   const shown = (q: Prim): Prim | null => {
-    if (!values || q.t !== 'text') return q;
-    const s2 = fillTitleText(project, q.s, values);
-    return s2 ? { ...q, s: s2 } : null;
+    if (q.t !== 'text') return q;
+    if (values) {
+      const s2 = fillTitleText(project, q.s, values);
+      return s2 ? { ...q, s: s2 } : null;
+    }
+    // Nel cartiglio i testi fissi seguono la lingua degli schemi (i segnaposto restano scritti)
+    if (!isTb) return q;
+    return { ...q, s: translateTitleText(project, q.s) };
   };
   /** Segnaposto: aggiunto al testo selezionato o come testo nuovo */
   const insertPlaceholder = (ph: string) => {
@@ -1469,7 +1474,8 @@ export function SymbolEditor() {
               {sym.prims.map((q, i) => {
                 if (q.t !== 'text' || !visiblePrim(i)) return null;
                 const r = readableText(inst0, q);
-                return <text key={`t${i}`} x={r.x} y={r.y} fontSize={q.size ?? 2.5} textAnchor={r.anchor} fill="#1b1f24" transform={r.rot ? `rotate(${r.rot} ${r.x} ${r.y})` : undefined}>{q.s}</text>;
+                const s = isTb ? translateTitleText(project, q.s) : q.s;
+                return <text key={`t${i}`} x={r.x} y={r.y} fontSize={q.size ?? 2.5} textAnchor={r.anchor} fill="#1b1f24" transform={r.rot ? `rotate(${r.rot} ${r.x} ${r.y})` : undefined}>{s}</text>;
               })}
               {sym.pins.map(p => { const w = toWorld(inst0, p); return <circle key={p.id} cx={w.x} cy={w.y} r={0.5} fill="#2da44e" />; })}
               {orientKeys.map(k => {
@@ -1505,7 +1511,8 @@ export function SymbolEditor() {
               return <g key={i} stroke={c} color={c}><PrimSvg p={pp} /></g>;
             })}
             {hoverItem?.kind === 'prim' && view.prims[hoverItem.i] && !isSel(hoverItem) && (() => {
-              const q = view.prims[hoverItem.i];
+              const q = shown(view.prims[hoverItem.i]);
+              if (!q) return null;
               return <g stroke="#58a6ff" color="#58a6ff" opacity={0.7} pointerEvents="none">{q.t === 'text' ? <PrimSvg p={q} /> : <PrimSvg p={{ ...q, lw: Math.max(q.lw ?? 0.35, z * 3.5) }} />}</g>;
             })()}
             {/* Gruppi selezionati: riquadro tratteggiato attorno a ciascuno (arancione se bloccato) */}
@@ -1788,7 +1795,9 @@ export function SymbolEditor() {
                   </>}
                   {selPrim.t === 'text' && (
                     <>
-                      <tr><td className="prop-name">{tx('Testo')}</td><td className="prop-value"><input ref={textInput} value={selPrim.s} onChange={e => setPrim(one.i, { ...selPrim, s: e.target.value })} /></td></tr>
+                      <tr><td className="prop-name">{tx('Testo')}</td><td className="prop-value"><input ref={textInput} value={isTb ? translateTitleText(project, selPrim.s) : selPrim.s}
+                        title={isTb ? tx('Testo mostrato nella lingua degli schemi; per cambiarlo scrivi qui') : undefined}
+                        onChange={e => setPrim(one.i, { ...selPrim, s: e.target.value })} /></td></tr>
                       <tr><td className="prop-name">{tx('Altezza')}</td><td className="prop-value">{num(selPrim.size ?? 2.5, v => setPrim(one.i, { ...selPrim, size: v }))}</td></tr>
                       <tr><td className="prop-name">{tx('Allineamento')}</td><td className="prop-value">{anchorSelect(selPrim.anchor ?? 'middle', a => setPrim(one.i, { ...selPrim, anchor: a }))}</td></tr>
                       <tr><td className="prop-name">{tx('Orientamento')}</td><td className="prop-value">{rotSelect(selPrim.rot, r => { const { rot: _r, ...rest } = selPrim; setPrim(one.i, r ? { ...rest, rot: r } : rest); })}</td></tr>
