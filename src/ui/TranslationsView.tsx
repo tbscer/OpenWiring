@@ -44,7 +44,7 @@ export function TranslationsView() {
           </select>
         </label>
         <button onClick={() => st().autoTranslate()} title={tx('Riempie le traduzioni mancanti con il dizionario dei termini elettrici; le proposte parola per parola sono da verificare')}>{tx('Proponi traduzioni')}</button>
-        <button onClick={() => void aiTranslate()} title={tx('Traduce i testi mancanti con l\'assistente IA attivo (Claude, ChatGPT, Gemini o MiniMax); le traduzioni restano da verificare')}>{tx('Traduci con IA')}</button>
+        <button onClick={() => void aiTranslate()} title={tx('Traduce i testi mancanti con l\'assistente IA attivo (Claude, ChatGPT o Gemini); le traduzioni restano da verificare')}>{tx('Traduci con IA')}</button>
         <button onClick={() => void saveFile(`${safeName(project.info.name)}_dizionario.csv`, dictionaryCsv(project, library), [{ name: 'CSV', extensions: ['csv'] }])}
           title={tx('Tabella Italiano;English;Deutsch;中文 da far completare a un traduttore')}>{tx('Esporta CSV')}</button>
         <button onClick={() => void importCsv()} title={tx('Rilegge la tabella Italiano;English;Deutsch;中文')}>{tx('Importa CSV')}</button>

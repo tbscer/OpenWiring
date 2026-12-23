@@ -1,8 +1,8 @@
 # 17. Asistente IA
 
 El asistente IA es un compañero al que pedir, en tu idioma, que **explique**, **compruebe** o **dibuje**
-partes del esquema. Funciona con **Claude** (Anthropic), **ChatGPT** (OpenAI), **Gemini** (Google) y
-**MiniMax**, usando tus cuentas. Responde en el idioma de la interfaz.
+partes del esquema. Funciona con **Claude** (Anthropic), **ChatGPT** (OpenAI) y **Gemini** (Google), usando
+tus cuentas. Responde en el idioma de la interfaz.
 
 ![El asistente IA](../img/en/assistente-ia.png)
 
@@ -60,7 +60,7 @@ nuevo añade una página.
 
 ![Los perfiles](../img/en/profili-ia.png)
 
-*Un perfil por asistente: en el primer uso hay uno para Claude, ChatGPT, Gemini y MiniMax.*
+*Un perfil por asistente: en el primer uso hay uno para Claude, ChatGPT y Gemini.*
 
 Cada perfil tiene un nombre, un proveedor, un modo de conexión y un modelo. Se pueden tener varios perfiles
 del mismo proveedor, por ejemplo la cuenta personal y la de la empresa.
@@ -75,8 +75,6 @@ suscripción: sin clave API, se usa la cuota de la suscripción.
 | Claude | Claude Code (`claude`) | Claude Pro o Max | `claude`, luego `/login` |
 | ChatGPT | Codex CLI (`codex`) | ChatGPT Plus o Pro | `codex login` |
 | Gemini | Gemini CLI (`gemini`) | cuenta de Google | `gemini`, luego *Login with Google* |
-
-MiniMax no tiene CLI oficial: se conecta con la clave API.
 
 El comando se ejecuta una vez en el Terminal. Para una **segunda cuenta** del mismo proveedor indica en el
 perfil una **carpeta de la cuenta** distinta (por ejemplo `~/.claude-lavoro`): la ventana muestra el comando
@@ -93,9 +91,6 @@ Con la conexión *Clave API* se paga por uso en la web del proveedor:
 | Claude | console.anthropic.com |
 | ChatGPT | platform.openai.com |
 | Gemini | aistudio.google.com |
-| MiniMax | platform.minimaxi.com |
-
-La clave de MiniMax vale en una sola plataforma (China o internacional): OpenWiring prueba por sí mismo las direcciones correctas.
 
 Pega la clave en el perfil; *Listar* muestra los modelos disponibles con esa clave. En la aplicación de
 escritorio la clave está **cifrada** por el sistema operativo y queda solo en ese ordenador.

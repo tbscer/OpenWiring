@@ -28,7 +28,7 @@ l'endroit où il apparaît.
 | Commande | Comment elle traduit |
 |---|---|
 | *Proposer des traductions* | phrase entière si elle est dans le dictionnaire inclus, sinon mot à mot («Lampada guasto» → «Fault lamp») |
-| *Traduire avec l'IA* | avec l'assistant IA choisi (Claude, ChatGPT, Gemini, MiniMax), avec la terminologie du secteur ([chapitre 17](17-assistente-ia.md#traduire-le-dictionnaire)) |
+| *Traduire avec l'IA* | avec l'assistant IA choisi (Claude, ChatGPT, Gemini), avec la terminologie du secteur ([chapitre 17](17-assistente-ia.md#traduire-le-dictionnaire)) |
 
 Les traductions automatiques sont **mises en évidence** comme à vérifier : on les confirme avec ✓ ou en les
 modifiant.

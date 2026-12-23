@@ -1,8 +1,8 @@
 # 17. AI assistant
 
 The AI assistant is a colleague you can ask, in your own language, to **explain**, **check** or **draw**
-parts of the schematic. It works with **Claude** (Anthropic), **ChatGPT** (OpenAI), **Gemini** (Google) and
-**MiniMax**, using your accounts. It answers in the language of the interface.
+parts of the schematic. It works with **Claude** (Anthropic), **ChatGPT** (OpenAI) and **Gemini** (Google),
+using your accounts. It answers in the language of the interface.
 
 ![The AI assistant](../img/en/assistente-ia.png)
 
@@ -59,7 +59,7 @@ a page.
 
 ![The profiles](../img/en/profili-ia.png)
 
-*One profile per assistant: on first use there is one for Claude, ChatGPT, Gemini and MiniMax.*
+*One profile per assistant: on first use there is one for Claude, ChatGPT and Gemini.*
 
 Each profile has a name, a provider, a connection method and a model. You can have several profiles of the
 same provider, for example the personal account and the company one.
@@ -74,8 +74,6 @@ no API key, the subscription quota is used.
 | Claude | Claude Code (`claude`) | Claude Pro or Max | `claude`, then `/login` |
 | ChatGPT | Codex CLI (`codex`) | ChatGPT Plus or Pro | `codex login` |
 | Gemini | Gemini CLI (`gemini`) | Google account | `gemini`, then *Login with Google* |
-
-MiniMax has no official CLI: it is connected with the API key.
 
 The command is run once in the Terminal. For a **second account** of the same provider give a different
 **account folder** in the profile (for example `~/.claude-lavoro`): the window shows the exact command, for
@@ -92,9 +90,6 @@ With the *API key* connection you pay per use on the provider's website:
 | Claude | console.anthropic.com |
 | ChatGPT | platform.openai.com |
 | Gemini | aistudio.google.com |
-| MiniMax | platform.minimaxi.com |
-
-The MiniMax key works on one platform only (China or International): OpenWiring tries the right addresses by itself.
 
 Paste the key into the profile; *List* shows the models available with that key. In the desktop app the key
 is **encrypted** by the operating system and stays only on that computer.

@@ -24,8 +24,7 @@ export function AiSettings() {
   useEffect(() => {
     const ps = useAi.getState().profiles;
     const p = ps.find(x => x.id === sel) ?? ps.find(x => x.id === useAi.getState().activeId) ?? ps[0];
-    // Un fornitore senza CLI (MiniMax) non può stare in modalità account
-    setDraft(p ? { ...p, mode: p.mode === 'cli' && !PROVIDERS[p.provider].cli ? 'api' : p.mode } : null); setKey(''); setModels([]); setNote(null);
+    setDraft(p ? { ...p } : null); setKey(''); setModels([]); setNote(null);
     if (p && p.id !== sel) setSel(p.id);
   }, [sel, ids]);
   if (!open) return null;
@@ -40,8 +39,7 @@ export function AiSettings() {
     return p;
   };
   const add = async (provider: AiProvider) => {
-    // I fornitori senza CLI (MiniMax) si collegano sempre con la chiave API
-    const mode: AiMode = PROVIDERS[provider].cli && cliAvailable() ? 'cli' : 'api';
+    const mode: AiMode = cliAvailable() ? 'cli' : 'api';
     const n = profiles.filter(p => p.provider === provider).length + 1;
     const p: AiProfile = { id: uid('ai'), name: `${PROVIDERS[provider].name} ${n}`, provider, mode };
     await save([...profiles, p]);
@@ -97,17 +95,13 @@ export function AiSettings() {
             <div className="ai-profile-form">
               <label className="row">{tx('Nome')} <input value={draft.name} onChange={e => setDraft({ ...draft, name: e.target.value })} /></label>
               <label className="row">{tx('Fornitore')}
-                <select value={draft.provider} onChange={e => {
-                  const provider = e.target.value as AiProvider;
-                  // passando a un fornitore senza CLI (MiniMax) il collegamento diventa la chiave API
-                  setDraft({ ...draft, provider, model: undefined, mode: PROVIDERS[provider].cli ? draft.mode : 'api' });
-                }}>
+                <select value={draft.provider} onChange={e => setDraft({ ...draft, provider: e.target.value as AiProvider, model: undefined })}>
                   {(Object.keys(PROVIDERS) as AiProvider[]).map(pr => <option key={pr} value={pr}>{PROVIDERS[pr].name} ({PROVIDERS[pr].company})</option>)}
                 </select>
               </label>
               <label className="row">{tx('Collegamento')}
                 <select value={draft.mode} onChange={e => setDraft({ ...draft, mode: e.target.value as AiMode })}>
-                  {spec.cli && <option value="cli" disabled={!cliAvailable()}>{tx('Account sul computer —')} {spec.cli}{cliAvailable() ? '' : tx(' (solo app desktop)')}</option>}
+                  <option value="cli" disabled={!cliAvailable()}>{tx('Account sul computer —')} {spec.cli}{cliAvailable() ? '' : tx(' (solo app desktop)')}</option>
                   <option value="api">{tx('Chiave API')}</option>
                 </select>
               </label>

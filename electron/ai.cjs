@@ -1,5 +1,5 @@
-// Assistenti IA nel processo principale: richieste alle API di Anthropic, OpenAI, Google e MiniMax
-// (senza i limiti CORS del browser) e uso delle CLI ufficiali (Claude Code, Codex, Gemini CLI), che
+// Assistenti IA nel processo principale: richieste alle API di Anthropic, OpenAI e Google (senza
+// i limiti CORS del browser) e uso delle CLI ufficiali (Claude Code, Codex, Gemini CLI), che
 // lavorano con l'account già collegato sul computer, senza chiave API.
 const { spawn, execFile } = require('node:child_process');
 const path = require('node:path');
@@ -7,11 +7,7 @@ const os = require('node:os');
 const fs = require('node:fs/promises');
 
 /** Solo questi indirizzi: l'interfaccia non può usare il ponte per altre richieste */
-const API_HOSTS = [
-  'api.anthropic.com', 'api.openai.com', 'generativelanguage.googleapis.com',
-  // MiniMax: piattaforma di Cina (api.minimax.cn), Internazionale (api.minimax.io) e api.minimaxi.com
-  'api.minimax.cn', 'api.minimax.io', 'api.minimaxi.com',
-];
+const API_HOSTS = ['api.anthropic.com', 'api.openai.com', 'generativelanguage.googleapis.com'];
 
 const CLI = {
   claude: { cmd: 'claude', env: 'CLAUDE_CONFIG_DIR' },
@@ -154,7 +150,6 @@ function register(ipcMain, net, safeStorage) {
   ipcMain.handle('ai-cli', (_ev, req) => askCli(req));
   ipcMain.handle('ai-cli-check', async (_ev, { provider, configDir }) => {
     const spec = CLI[provider];
-    if (!spec) return { ok: false, error: 'Questo fornitore si collega solo con la chiave API' };
     try {
       const r = await run(spec.cmd, ['--version'], { env: await cliEnv(provider, configDir), timeout: 20000 });
       return { ok: r.code === 0, version: (r.out || r.err).trim().split('\n')[0] };

@@ -206,7 +206,7 @@ export function ribbonTabs(s: State): RTab[] {
         { name: tn('Lingue'), items: [
           { icon: 'translate', label: tx('Traduzioni'), big: true, run: () => A.openReport('translations') },
           { icon: 'language', label: tx('Proponi le traduzioni mancanti'), run: () => st().autoTranslate() },
-          { icon: 'ai', label: tx('Traduci con l\'assistente IA'), run: () => void A.aiTranslate(), title: tx('Claude, ChatGPT, Gemini o MiniMax traducono i testi mancanti; restano da verificare') },
+          { icon: 'ai', label: tx('Traduci con l\'assistente IA'), run: () => void A.aiTranslate(), title: tx('Claude, ChatGPT o Gemini traducono i testi mancanti; restano da verificare') },
         ] },
       ],
     },
@@ -290,7 +290,7 @@ export function ribbonTabs(s: State): RTab[] {
           { icon: 'settings', label: tx('Assistenti IA: profili e account…'), run: () => st().setDialog('aiSettings') },
         ] },
         { name: tn('Strumenti IA'), items: [
-          { icon: 'ai', label: tx('Traduci con l\'assistente IA'), run: () => void A.aiTranslate(), title: tx('Claude, ChatGPT, Gemini o MiniMax traducono i testi mancanti; restano da verificare') },
+          { icon: 'ai', label: tx('Traduci con l\'assistente IA'), run: () => void A.aiTranslate(), title: tx('Claude, ChatGPT o Gemini traducono i testi mancanti; restano da verificare') },
           { icon: 'ai', label: tx('Guida per agenti IA (.md)…'), run: () => void A.saveAgentGuide() },
         ] },
       ],

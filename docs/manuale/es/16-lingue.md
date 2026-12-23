@@ -28,7 +28,7 @@ aparece.
 | Comando | Cómo traduce |
 |---|---|
 | *Proponer traducciones* | frase entera si está en el diccionario incluido, si no palabra por palabra («Lampada guasto» → «Fault lamp») |
-| *Traducir con IA* | con el asistente IA elegido (Claude, ChatGPT, Gemini, MiniMax), con la terminología del sector ([capítulo 17](17-assistente-ia.md#traducir-el-diccionario)) |
+| *Traducir con IA* | con el asistente IA elegido (Claude, ChatGPT, Gemini), con la terminología del sector ([capítulo 17](17-assistente-ia.md#traducir-el-diccionario)) |
 
 Las traducciones automáticas se **resaltan** como pendientes de revisar: se confirman con ✓ o modificándolas.
 

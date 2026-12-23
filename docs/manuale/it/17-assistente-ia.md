@@ -1,8 +1,8 @@
 # 17. Assistente IA
 
 L'assistente IA è un collega a cui chiedere, in italiano, di **spiegare**, **controllare** o
-**disegnare** parti dello schema. Funziona con **Claude** (Anthropic), **ChatGPT** (OpenAI), **Gemini** (Google) e
-**MiniMax**, usando i tuoi account.
+**disegnare** parti dello schema. Funziona con **Claude** (Anthropic), **ChatGPT** (OpenAI) e **Gemini**
+(Google), usando i tuoi account.
 
 ![L'assistente IA](../img/it/assistente-ia.png)
 
@@ -59,7 +59,7 @@ un numero nuovo aggiunge una pagina.
 
 ![I profili](../img/it/profili-ia.png)
 
-*Un profilo per ogni assistente: al primo uso ce n'è uno per Claude, ChatGPT, Gemini e MiniMax.*
+*Un profilo per ogni assistente: al primo uso ce n'è uno per Claude, ChatGPT e Gemini.*
 
 Ogni profilo ha un nome, un fornitore, un modo di collegamento e un modello. Si possono avere più profili
 dello stesso fornitore, per esempio l'account personale e quello aziendale.
@@ -74,8 +74,6 @@ nessuna chiave API, si usa la quota dell'abbonamento.
 | Claude | Claude Code (`claude`) | Claude Pro o Max | `claude`, poi `/login` |
 | ChatGPT | Codex CLI (`codex`) | ChatGPT Plus o Pro | `codex login` |
 | Gemini | Gemini CLI (`gemini`) | account Google | `gemini`, poi *Login with Google* |
-
-MiniMax non ha una CLI ufficiale: si collega con la chiave API.
 
 Il comando si esegue una volta nel Terminale. Per un **secondo account** dello stesso fornitore indica nel
 profilo una **cartella account** diversa (per esempio `~/.claude-lavoro`): la finestra mostra il comando
@@ -92,9 +90,6 @@ Con il collegamento *Chiave API* si paga a consumo sul sito del fornitore:
 | Claude | console.anthropic.com |
 | ChatGPT | platform.openai.com |
 | Gemini | aistudio.google.com |
-| MiniMax | platform.minimaxi.com |
-
-La chiave MiniMax vale su una sola piattaforma (Cina o Internazionale): OpenWiring prova da sola gli indirizzi giusti.
 
 Incolla la chiave nel profilo; *Elenca* mostra i modelli disponibili con quella chiave. Nell'app desktop la
 chiave è **cifrata** dal sistema operativo e resta solo su quel computer.
