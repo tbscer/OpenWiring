@@ -1,6 +1,7 @@
 // Lingua dell'interfaccia (menu, finestre, messaggi): italiano, inglese, francese, tedesco, spagnolo, russo,
-// portoghese del Brasile (contributo della comunità, issue #1; un testo nuovo non ancora tradotto si
-// mostra in inglese), cinese semplificato.
+// portoghese del Brasile (contributo della comunità, issue #1) e cinese semplificato (contributo di tbscer,
+// PR #5; glossario in docs/GLOSSARIO_ZH.md). Per queste due un testo nuovo non ancora tradotto si mostra
+// in inglese.
 // I testi si scrivono in italiano nel codice con tx('…'); i cataloghi ui.<lingua>.json li traducono.
 // I segnaposto {0}, {1}… ricevono i valori passati dopo il testo. Un testo senza traduzione resta in
 // italiano. La lingua degli schemi e dei documenti è un'altra impostazione (vedi model/i18n.ts).
@@ -74,10 +75,8 @@ export const UI_LANG_NAME_IT: Record<UiLang, string> = { it: 'italiano', en: 'in
 /** Segna un testo da tradurre che si mostra più avanti con tx(valore) (es. elenchi di voci) */
 export const tn = (s: string) => s;
 
-// Manuale online: docs/manuale/<lingua>. Le lingue senza manuale (es. il cinese) aprono quello italiano.
-const manualIndex = import.meta.glob('../../docs/manuale/*/00-indice.md', { query: '?raw', import: 'default' });
-/** Lingua del manuale da aprire per la lingua dell'interfaccia */
-export const manualLang = (): string => {
-  const l = uiLang();
-  return Object.keys(manualIndex).some(k => k.includes(`/manuale/${l}/`)) ? l : 'it';
-};
+/** Lingue con il manuale in docs/manuale/<lingua>; per le altre si apre quello inglese */
+const MANUAL_LANGS: UiLang[] = ['it', 'en', 'fr', 'de', 'es', 'ru'];
+/** Indirizzo del manuale online nella lingua dell'interfaccia */
+export const manualUrl = () =>
+  `https://github.com/elconfa/OpenWiring/blob/main/docs/manuale/${MANUAL_LANGS.includes(lang) ? lang : 'en'}/00-indice.md`;

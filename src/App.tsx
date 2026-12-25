@@ -20,6 +20,7 @@ import { IssuesIndicator, SnapToggles, SaveState, ZoomControl, WaitingLinks } fr
 import { Backstage } from './ui/Backstage';
 import { CommandPalette } from './ui/CommandPalette';
 import { AboutDialog } from './ui/AboutDialog';
+import { ExamplesDialog } from './ui/ExamplesDialog';
 import { TextDialog } from './ui/TextDialog';
 import { ProjectTree } from './ui/ProjectTree';
 import { PropertyPanel } from './ui/PropertyPanel';
@@ -432,6 +433,7 @@ export function App() {
       <PartPickerHost />
       <LabelsDialog />
       <AboutDialog />
+      <ExamplesDialog />
       <StartScreen />
       <Backstage />
       <CommandPalette />

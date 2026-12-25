@@ -2,19 +2,31 @@
 import { fittedProject } from '../model/notFitted';
 import { proposePageName } from '../model/pages';
 import { withFullParts, flushParts, applyFromDb, shrinkPicture } from './partsDbSync';
+import { prefixChanges } from '../model/partPrefix';
+import { kvGet } from '../io/storage';
+import { openEcraftZip } from '../io/openecraftExport';
+import { isOpenEcraftSymbol, symbolFromOpenEcraft } from '../io/openecraftSymbols';
+import { partBlock } from '../model/communityItems';
+import { isWebDoc } from '../model/partDocs';
 import { parseCommercialCsv, mergeCommercial } from '../io/commercialCsv';
 import type { Part, Lang } from '../model/types';
 import { samePath, useStore, emptyProject } from '../model/store';
 import type { Project } from '../model/types';
+import { COLUMNS, FRAME } from '../model/types';
+import { uid } from '../model/geometry';
+import { allConnectors } from '../model/connectors';
 import { withFunctions } from '../model/symbolFunctions';
 import { exampleProject } from '../model/example';
 import { openFiles, openSymbolFolder, saveFile, PROJECT_FILTER, serializeProject, parseProject, safeName, saveFolder, isElectron, openDocument } from '../io/fileio';
 import { importEdz, importFromFiles, importExtracted, toDataUrl, extractArchive, decodeXml, type EdzResult, type EdzOptions } from '../io/edz';
 import { edzPrefs } from './edzPrefs';
-import { parseQetXml } from '../io/qet';
+import { parseQetXml, repairQetSymbol } from '../io/qet';
+import { repairQetFills, qetFilledSymbols } from '../io/qetRepair';
 import { symbolsFromFolder, symbolsFromFolderAsync, isSymbolFile } from '../io/symbolImport';
 import type { SymbolDef, TitleBlockTemplate } from '../model/types';
 import { parsePartsXml, exportPartsXml } from '../io/eplanXml';
+import { allStrips } from '../model/terminals';
+import { parseOpenEcraftCatalog, partsOfCatalog, openEcraftFromFiles, openEcraftFromZip } from '../io/openecraftParts';
 import { pageToDxf } from '../io/dxf';
 import type { PdfOptions } from '../io/pdfOptions';
 import { projectReports, plcIoReport, type Table } from '../model/reports';
@@ -90,6 +102,15 @@ export async function loadExample() {
   if (!(await confirmDiscard())) return;
   st().loadProject(exampleProject());
   st().logMsg(tx('Caricato il progetto di esempio "Avviamento motore pompa"'));
+}
+
+/** Apre uno dei progetti d'esempio della cartella examples/ (vedi model/examples.ts) */
+export async function openExample(id: string) {
+  const { EXAMPLES, buildExample } = await import('../model/examples');
+  const e = EXAMPLES.find(x => x.id === id);
+  if (!e || !(await confirmDiscard())) return;
+  st().loadProject(buildExample(e));
+  st().logMsg(tx('Caricato il progetto di esempio "{0}"', e.title));
 }
 
 /**
@@ -328,7 +349,23 @@ function addEdzResult(r: EdzResult, name: string, opts: EdzOptions = {}) {
 }
 
 export async function importParts() {
-  const files = await openFiles([{ name: 'Dati articolo EPLAN', extensions: ['edz', 'xml', 'zip', 'ema', 'ems', 'html', 'htm', 'csv'] }], true);
+  const all = await openFiles([{ name: tx('Dati articolo (EPLAN, cataloghi OpenECraft)'), extensions: ['edz', 'xml', 'zip', 'ema', 'ems', 'html', 'htm', 'csv', 'json'] }], true);
+  // Cataloghi di OpenECraft (JSON, licenza Apache-2.0): articoli nuovi o aggiornati nella libreria
+  // Cataloghi di OpenECraft: file unico, file di articolo scelti insieme (con catalog.json) o ZIP del loro server
+  const oecZips = all.filter(f => /\.zip$/i.test(f.name)).map(f => ({ f, cat: openEcraftFromZip(f.data) })).filter(x => x.cat);
+  const jsonTexts = all.filter(f => /\.json$/i.test(f.name)).map(f => ({ name: f.name, text: new TextDecoder().decode(f.data) }));
+  const fromParts = openEcraftFromFiles(jsonTexts);
+  const json = all.filter(f => /\.json$/i.test(f.name));
+  const done = (r: ReturnType<typeof partsOfCatalog>, name: string) => {
+    if (r.error) { st().logMsg(tx('{0}: {1}', name, tx(r.error)), 'warn'); return; }
+    st().addPartsToLibrary(r.parts, r.name ? `OpenECraft ${r.name}` : name);
+    st().logMsg(tx('Catalogo OpenECraft {0}: {1} articoli (dati con licenza Apache-2.0, da verificare con il costruttore prima di ordinare)', r.name ?? name, r.parts.length));
+  };
+  if (fromParts) done(partsOfCatalog(fromParts, tx('{0} file JSON', json.length)), tx('{0} file JSON', json.length));
+  else for (const f of json) done(parseOpenEcraftCatalog(new TextDecoder().decode(f.data), f.name), f.name);
+  for (const z of oecZips) done(partsOfCatalog(z.cat, z.f.name), z.f.name);
+  const files = all.filter(f => !/\.json$/i.test(f.name) && !oecZips.some(z => z.f === f));
+  if ((json.length || oecZips.length) && !files.length) { st().setView('parts'); return; }
   // Dati commerciali in CSV (EPLAN Data Portal): completano gli articoli già in libreria
   const csv = files.filter(f => /\.csv$/i.test(f.name));
   if (csv.length) {
@@ -421,6 +458,53 @@ export async function deletePart(partNr: string): Promise<boolean> {
   s.logMsg(fromProject && inLibrary ? tx('Articolo {0} eliminato dalla libreria e dal progetto', partNr)
     : fromProject ? tx('Articolo {0} tolto dal progetto', partNr) : tx('Articolo {0} eliminato dalla libreria (il progetto aperto ne conserva una copia)', partNr));
   return true;
+}
+
+/**
+ * Prefisso del produttore nei codici degli articoli elencati che non l'hanno (OT40F4 → ABB.OT40F4): si
+ * sceglie quali cambiare; i riferimenti del progetto aperto seguono, i progetti salvati tengono la loro copia.
+ */
+export async function addMakerPrefixes(partNrs: string[]): Promise<number> {
+  const s = st();
+  const listed = new Set(partNrs);
+  const changes = prefixChanges(s.library.filter(p => listed.has(p.partNr)));
+  if (!changes.length) { s.logMsg(tx('Tutti gli articoli elencati hanno già il prefisso del produttore (o non hanno il produttore)')); return 0; }
+  const picked = await askChecks(tx('Prefisso del produttore'),
+    tx('{0} codici senza il prefisso del produttore. Il codice nuovo vale nella libreria e nel progetto aperto; i progetti salvati tengono la loro copia dell\'articolo con il codice vecchio. Tipo e numero d\'ordine non cambiano.', changes.length),
+    changes.map(c => ({ label: `${c.from}  →  ${c.to}`, checked: true, group: c.manufacturer })), tx('Cambia i codici'));
+  if (!picked) return 0;
+  const chosen = changes.filter((_, i) => picked[i]);
+  if (!chosen.length) return 0;
+  const full = await withFullParts(s.library.filter(p => chosen.some(c => c.from === p.partNr)), true);
+  const refs = st().renamePartNumbers(chosen.map(c => [c.from, c.to]), full);
+  st().logMsg(refs ? tx('{0} codici con il prefisso del produttore; {1} riferimenti cambiati nel progetto aperto', chosen.length, refs) : tx('{0} codici con il prefisso del produttore', chosen.length));
+  return chosen.length;
+}
+
+/**
+ * Articoli elencati nel formato dei cataloghi di OpenECraft (ZIP da importare nel loro programma o da
+ * inviare al loro server): solo quelli scritti a mano, con la licenza scelta e le schede tecniche.
+ */
+export async function exportOpenEcraft(partNrs: string[]): Promise<void> {
+  const s = st();
+  const listed = new Set(partNrs);
+  const mine = s.library.filter(p => listed.has(p.partNr));
+  const ok = mine.filter(p => !partBlock(p));
+  if (!ok.length) { s.logMsg(tx('Nessun articolo da esportare: si esportano solo gli articoli scritti da te (non quelli importati da EDZ, XML, listini o OpenECraft)'), 'warn'); return; }
+  const author = (await kvGet<string>('communityAuthor'))?.trim() ?? '';
+  const r = await ask(tx('Esporta per OpenECraft'), [
+    { label: tx('Nome del catalogo'), value: 'OpenWiring community' },
+    { label: tx('Licenza e fonte dei dati (va in ogni articolo)'), value: `Apache-2.0${author ? `, ${author}` : ''}, from the manufacturers' public data sheets` },
+  ], tx('{0} articoli scritti da te ({1} importati restano fuori). OpenECraft chiede per ogni articolo la licenza e la fonte: la scheda tecnica pubblica del produttore. {2} articoli non hanno ancora il link della scheda tecnica.',
+    ok.length, mine.length - ok.length, ok.filter(p => !(p.docs ?? []).some(d => isWebDoc(d.path))).length));
+  if (!r) return;
+  const name = r[0].trim() || 'OpenWiring community', licence = r[1].trim();
+  if (!licence) { s.logMsg(tx('Scrivi la licenza: OpenECraft non accetta articoli senza'), 'warn'); return; }
+  const id = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'openwiring';
+  const full = await withFullParts(ok, false);
+  const { zip, count, skipped } = await openEcraftZip(full, { id, name, licence });
+  const saved = await saveFile(`${id}.zip`, zip, [{ name: 'ZIP', extensions: ['zip'] }]);
+  if (saved !== undefined || !window.elettro) s.logMsg(tx('{0} articoli esportati per OpenECraft{1}', count, skipped.length ? tx(' ({0} doppioni scartati: {1})', skipped.length, skipped.join(', ')) : ''));
 }
 
 export async function removeListedParts(partNrs: string[], filtered: boolean): Promise<boolean> {
@@ -729,9 +813,9 @@ export function fitView() {
   window.dispatchEvent(new Event('elettrocad:fit'));
 }
 
-/** Importa componenti QElectroTech: file .elmt, progetti .qet o archivi .zip/.7z di cartelle */
+/** Importa componenti QElectroTech (file .elmt, progetti .qet), simboli di OpenECraft (.json) o archivi .zip/.7z di cartelle */
 export async function importSymbols() {
-  const files = await openFiles([{ name: 'Componenti QElectroTech', extensions: ['elmt', 'qet', 'zip', '7z'] }], true);
+  const files = await openFiles([{ name: 'QElectroTech, OpenECraft', extensions: ['elmt', 'qet', 'json', 'zip', '7z'] }], true);
   const all: SymbolDef[] = [];
   for (const f of files) {
     try {
@@ -743,6 +827,10 @@ export async function importSymbols() {
         const entries = await extractArchive(f.data, f.name);
         const files = entries.filter(e => isSymbolFile(e.path)).map(e => ({ rel: e.path.replace(/\\/g, '/'), text: new TextDecoder().decode(e.data) }));
         all.push(...symbolsFromFolder(f.name.replace(/\.(zip|7z)$/i, ''), files, uiLang()).symbols);
+      } else if (/\.json$/i.test(f.name)) {
+        const d: unknown = JSON.parse(new TextDecoder().decode(f.data));
+        if (isOpenEcraftSymbol(d)) all.push(symbolFromOpenEcraft(d));
+        else st().logMsg(tx('{0}: non è un simbolo di OpenECraft', f.name), 'warn');
       } else {
         all.push(...parseQetXml(new TextDecoder().decode(f.data), f.name));
       }
@@ -766,9 +854,84 @@ export async function importSymbolFolder() {
   });
   for (const e of errors.slice(0, 10)) st().logMsg(e, 'warn');
   if (errors.length > 10) st().logMsg(tx('… altri {0} file non importati', errors.length - 10), 'warn');
-  if (!symbols.length) { st().logMsg(tx('Nessun simbolo trovato nella cartella {0} (file .elmt, .qet o .ecsym)', r.name), 'warn'); return; }
+  if (!symbols.length) { st().logMsg(tx('Nessun simbolo trovato nella cartella {0} (file .elmt, .qet, .ecsym o .json di OpenECraft)', r.name), 'warn'); return; }
   st().addSymbolsToLibrary(withFunctions(symbols), '');
   st().logMsg(tx('{0} simboli importati dalla cartella {1}, in {2} gruppi della libreria', symbols.length, r.name, folders));
+}
+
+/**
+ * Simboli di QElectroTech importati pieni di nero (versioni fino alla 2.2.7): si sceglie la cartella
+ * della collezione originale, la si rilegge con l'import corretto e si tolgono i riempimenti sbagliati
+ * ai simboli con lo stesso disegno; quelli cambiati a mano restano come sono
+ */
+export async function repairQetFillsAction() {
+  const n = qetFilledSymbols(st().symbolLibrary).length;
+  if (!n) { st().logMsg(tx('Nessun simbolo di QElectroTech con forme piene nella libreria')); return; }
+  if (await askChoice(tx('Ripara i simboli di QElectroTech'), tx('{0} simboli di QElectroTech hanno forme piene. Scegli la cartella della collezione originale (file .elmt) da cui li hai importati: i simboli con lo stesso disegno prendono i riempimenti giusti, quelli che hai cambiato a mano restano come sono.', n), [tx('Scegli la cartella…'), tx('Annulla')]) !== 0) return;
+  const r = await openSymbolFolder();
+  if (!r) return;
+  st().logMsg(tx('Lettura della cartella {0}: {1} file…', r.name, r.files.length));
+  const { symbols } = await symbolsFromFolderAsync(r.name, r.files, uiLang(), (done, total) => {
+    if (done % 3000 === 0) st().logMsg(tx('{0} file su {1}…', done, total));
+  });
+  const res = repairQetFills(st().symbolLibrary, symbols.map(repairQetSymbol));
+  if (res.fixed.length) st().addSymbolsToLibrary(res.fixed, '');
+  st().logMsg(tx('Simboli di QElectroTech riparati: {0}; non trovati nella collezione (cambiati a mano o di un\'altra versione): {1}', res.fixed.length, res.unmatched.length), res.unmatched.length ? 'warn' : 'info');
+}
+
+/** Disegno di un connettore (elenco dei pin, tabella, faccia) come blocco nella pagina corrente */
+export async function insertConnectorBlock(conn?: string) {
+  const { project } = st();
+  const list = allConnectors(project);
+  if (!list.length) { st().logMsg(tx('Nel progetto non ci sono connettori: disegna prima i pin (simboli di presa e spina)'), 'warn'); return; }
+  let c = conn;
+  if (!c) {
+    const r = await ask(tx('Disegno del connettore'), [{ label: tx('Connettore'), value: list[0], options: list.map(x => ({ value: x, label: `-${x}${project.connectors?.[x]?.description ? ` · ${project.connectors[x].description}` : ''}` })) }]);
+    if (!r) return;
+    c = r[0];
+  }
+  st().setView('schema');
+  const pg = st().project.pages.find(p => p.id === st().pageId);
+  if (!pg || (pg.type !== 'multiline' && pg.type !== 'singleline')) { st().logMsg(tx('Il disegno del connettore va in una pagina di schema'), 'warn'); return; }
+  const b = { kind: 'block' as const, id: uid('b'), x: FRAME.left + 10, y: FRAME.top + 14, block: 'connector' as const, conn: c };
+  st().addElements([b]);
+  st().setSelection([b.id]);
+}
+
+/** Morsettiera disegnata (morsetti, ponticelli, graffe e tabella di cablaggio) come blocco nella pagina corrente */
+export async function insertStripBlock(strip?: string) {
+  const { project } = st();
+  const list = allStrips(project);
+  if (!list.length) { st().logMsg(tx('Nel progetto non ci sono morsettiere: disegna prima i morsetti'), 'warn'); return; }
+  let s = strip, noTable = false;
+  const r = await ask(tx('Disegno della morsettiera'), [
+    ...(s ? [] : [{ label: tx('Morsettiera'), value: list[0], options: list.map(x => ({ value: x, label: `-${x}` })) }]),
+    { label: tx('Tabella di cablaggio'), value: 'yes', options: [{ value: 'yes', label: tx('accanto ai morsetti') }, { value: 'no', label: tx('senza tabella') }] },
+  ]);
+  if (!r) return;
+  if (!s) s = r[0];
+  noTable = r[r.length - 1] === 'no';
+  st().setView('schema');
+  const pg = st().project.pages.find(p => p.id === st().pageId);
+  if (!pg || (pg.type !== 'multiline' && pg.type !== 'singleline')) { st().logMsg(tx('Il disegno della morsettiera va in una pagina di schema'), 'warn'); return; }
+  const b = { kind: 'block' as const, id: uid('b'), x: FRAME.left + 10, y: FRAME.top + 14, block: 'strip' as const, strip: s, ...(noTable ? { noTable: true } : {}) };
+  st().addElements([b]);
+  st().setSelection([b.id]);
+}
+
+/** Testi di funzione delle colonne della pagina: un campo per colonna e la posizione della fascia */
+export async function editColumnTexts(pageId: string) {
+  const page = st().project.pages.find(p => p.id === pageId);
+  if (!page) return;
+  const n = COLUMNS;
+  const r = await ask(tx('Testi delle colonne della pagina {0}', page.name), [
+    ...Array.from({ length: n }, (_, i) => ({ label: tx('Colonna {0}', i + 1), value: page.columnTexts?.[i] ?? '', placeholder: i ? tx('lo stesso testo della colonna prima unisce le due celle') : '' })),
+    { label: tx('Posizione'), value: page.columnTextsBottom ? 'bottom' : 'top', options: [{ value: 'top', label: tx('in alto') }, { value: 'bottom', label: tx('in basso') }] },
+  ]);
+  if (!r) return;
+  const texts = r.slice(0, n).map(x => x.trim());
+  const any = texts.some(Boolean);
+  st().updatePage(pageId, { columnTexts: any ? texts : undefined, columnTextsBottom: any && r[n] === 'bottom' ? true : undefined });
 }
 
 export async function exportPlcopenAction() {

@@ -15,7 +15,7 @@ import { settingsOf } from '../model/numbering';
 import { ALIGN_MODES } from '../model/align';
 import { insertImageFromFile, insertDxfDrawing } from './images';
 import { usePanelStore, canDetach } from './panels';
-import { tx, tn, UI_LANGS, manualLang } from '../i18n/ui';
+import { tx, tn, UI_LANGS, manualUrl } from '../i18n/ui';
 import { Icon } from './icons';
 import { startTour } from './Tour';
 import { assignFunctionsAsk, checkProjectSymbols, openUnifySymbols } from './LibrarySync';
@@ -62,14 +62,14 @@ export function buildMenus(s: State): { name: string; items: Item[] }[] {
         ...(s.others.length ? [{ label: tx('Chiudi questo progetto'), run: A.closeActiveProject, title: tx('Chiude il progetto attivo e passa a un altro dei progetti aperti') }] : []),
         { label: tx('Salva'), key: keyLabel('save'), run: () => void A.saveProject() },
         { label: tx('Salva con nome…'), key: keyLabel('saveAs'), run: () => void A.saveProject(true) },
-        { label: tx('Carica il progetto di esempio'), run: A.loadExample },
+        { label: tx('Progetti d\'esempio…'), run: () => st().setDialog('examples'), title: tx('Dieci progetti pronti, dal circuito più semplice alla macchina completa') },
         sep,
         { label: tx('Pagine in testo (assistenti IA)…'), run: () => st().setDialog('text'), title: tx('Esporta e importa le pagine in un formato testo che un assistente di intelligenza artificiale sa leggere e modificare') },
         sep,
         { header: tx('Importa') },
         { label: tx('Articoli EDZ / XML / CSV…'), run: () => void A.importParts() },
         { label: tx('Articoli da Excel…'), run: () => void A.importPartsXlsx(), title: tx('Aggiunge e aggiorna gli articoli dal foglio Excel (colonna «Codice articolo» come chiave)') },
-        { label: tx('Simboli QElectroTech…'), run: () => void A.importSymbols() },
+        { label: tx('Simboli QElectroTech o OpenECraft…'), run: () => void A.importSymbols() },
         { label: tx('Simboli da una cartella…'), run: () => void A.importSymbolFolder(), title: tx('Tutti i simboli della cartella scelta e delle sottocartelle, in un albero con i nomi delle sottocartelle') },
         { label: tx('Schema da PDF (SEE Electrical…)…'), run: () => void A.importPdfSchematic(), title: tx('Ricostruisce un progetto da uno schema esportato in PDF vettoriale: fili, componenti, morsetti e rimandi') },
         { label: tx('Macro…'), run: () => void A.importMacros() },
@@ -177,6 +177,8 @@ export function buildMenus(s: State): { name: string; items: Item[] }[] {
         { label: tx('Disegno DXF…'), run: () => void insertDxfDrawing(), disabled: !schema, title: tx('Grafica di un file DXF (linee, cerchi, archi, testi) sulla pagina, 1:1 in mm se ci sta; si sposta e si ridimensiona come un\'immagine') },
         { label: tx('Immagine…'), run: () => void insertImageFromFile(), disabled: !schema, title: tx('Foto, logo o disegno (PNG, JPG, SVG…); si incolla anche dagli appunti con {0}', K('V')) },
         { label: tx('Tabella tensioni'), run: () => st().insertBlock('voltages'), disabled: !schema },
+        { label: tx('Disegno del connettore…'), run: () => void A.insertConnectorBlock(), disabled: !schema, title: tx('Elenco dei pin, tabella con inserto, custodia e coperchio e faccia di un connettore, come blocco nella pagina') },
+        { label: tx('Disegno della morsettiera…'), run: () => void A.insertStripBlock(), disabled: !schema, title: tx('Morsetti disegnati con ponticelli, separatori e graffe, e la tabella di cablaggio, come blocco nella pagina') },
         { label: tx('Stato revisione fogli'), run: () => st().insertBlock('revgrid'), disabled: !schema, title: tx('Griglia dei fogli con l\'ultima revisione di ciascuno, in alto a destra (di solito sulla copertina)') },
         { label: tx('Miniatura stazione PLC'), run: () => st().insertBlock('station'), disabled: !schema || !s.project.plc.cards.length, title: tx('Moduli della stazione PLC in fila con la freccia su quelli usati nella pagina, in alto a destra') },
         { header: tx('Collegamento di rete') },
@@ -190,6 +192,7 @@ export function buildMenus(s: State): { name: string; items: Item[] }[] {
         { label: tx('Copertina'), run: () => { st().addCoverPage(); st().setView('schema'); } },
         { label: tx('Disegni dei cavi (cablaggio)'), run: () => { st().syncDrawingPages('cable'); st().setView('schema'); }, disabled: !s.project.cables?.length && !s.project.pages.some(pg => pg.elements.some(e => e.kind === 'wire' && !!e.bundlePart)), title: tx('Una pagina per cavo e per bus fili con l\'articolo di un cavo: estremità, conduttori e tabella; si aggiornano da sole') },
         { label: tx('Collegamenti in campo'), run: () => { st().syncDrawingPages('field'); st().setView('schema'); }, disabled: !s.project.cables?.length, title: tx('Una pagina per morsettiera: i morsetti in fila con il numero filo, i cavi che partono con il nome dei conduttori e i dispositivi in campo con i pin; si aggiornano da sole') },
+        { label: tx('Schemi di collegamento'), run: () => { st().syncDrawingPages('devconn'); st().setView('schema'); }, title: tx('Una pagina per luogo: i dispositivi come riquadri con i morsetti e, su ogni filo, la destinazione scritta in verticale') },
         { label: tx('Piedinature dei connettori'), run: () => { st().syncDrawingPages('connector'); st().setView('schema'); }, title: tx('Una pagina per connettore: faccia con i pin numerati e tabella dei collegamenti') },
         { label: tx('Schema d\'insieme'), run: () => { st().syncDrawingPages('system'); st().setView('schema'); }, disabled: !s.project.cables?.length, title: tx('Luoghi (quadri, pulsantiere, bordo macchina) con i dispositivi, le foto e i cavi di collegamento') },
         { label: tx('Pagine automatiche (liste)…'), run: () => st().setDialog('reportPages'), title: tx('Indice, distinta, lista d\'acquisto, dispositivi, morsetti, fili, cavi… come pagine del progetto') },
@@ -257,7 +260,7 @@ export function buildMenus(s: State): { name: string; items: Item[] }[] {
     },
     {
       name: 'Aiuto', items: [
-        { label: tx('Manuale'), run: () => window.open(`https://github.com/elconfa/OpenWiring/blob/main/docs/manuale/${manualLang()}/00-indice.md`, '_blank'), title: tx('Il manuale completo con foto ed esempi (sul sito del progetto)') },
+        { label: tx('Manuale'), run: () => window.open(manualUrl(), '_blank'), title: tx('Il manuale completo con foto ed esempi (sul sito del progetto)') },
         { label: tx('Cerca aggiornamenti…'), run: () => void checkUpdates(true), title: tx('Controlla se su GitHub c\'è una versione più nuova') },
         { label: tx('Giro guidato'), run: startTour, title: tx('Le parti della finestra, passo per passo') },
         { label: tx('Scorciatoie da tastiera…'), run: () => openSettingsAt('shortcuts'), title: tx('Elenco dei tasti dei comandi, da cambiare e da stampare') },

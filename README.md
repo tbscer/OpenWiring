@@ -13,7 +13,7 @@
   <img alt="macOS e Windows" src="https://img.shields.io/badge/piattaforme-macOS%20%7C%20Windows-lightgrey">
 </p>
 
-<p align="center"><a href="https://elconfa.github.io/OpenWiring/"><b>Sito e manuale online</b></a> · <a href="README.en.md">English version</a></p>
+<p align="center"><a href="https://elconfa.github.io/OpenWiring/"><b>Sito e manuale online</b></a> · <a href="https://elconfa.github.io/OpenWiring/app/"><b>Prova online</b></a> (nel browser, senza installare) · <a href="README.en.md">English version</a></p>
 
 OpenWiring è un CAD elettrico per l'automazione industriale: non si disegnano linee, ma **dispositivi
 collegati**. Dallo schema il programma ricava da solo riferimenti incrociati, numeri filo, morsettiere,
@@ -33,7 +33,7 @@ desktop su **macOS** e **Windows** (Electron) e anche nel browser.
 *Il progetto d'esempio in 35 secondi: lo schema si disegna, i rimandi incrociati si aggiornano da soli,
 la libreria si filtra per funzione, poi PLC, morsettiere, cavi, schema di rete, liste e PDF.*
 
-> **Stato:** versione 2.2.7 Schema elettrico, morsettiere, cavi, PLC e layout 2D del quadro sono
+> **Stato:** versione 2.2.11 Schema elettrico, morsettiere, cavi, PLC e layout 2D del quadro sono
 > utilizzabili; il layout 3D e la firma digitale delle app non ci sono ancora: vedi [Roadmap](#roadmap).
 
 ---
@@ -513,17 +513,18 @@ ponticelli, articolo e posizione cliccabile.
 
 ## Testi multilingua
 
-- **Interfaccia in sette lingue**: italiano, inglese, francese, tedesco, spagnolo, russo e portoghese del Brasile
+- **Interfaccia in otto lingue**: italiano, inglese, francese, tedesco, spagnolo, russo, portoghese del Brasile e
+  cinese semplificato
   (*Visualizza ▸ Language · Lingua*; al primo avvio quella del sistema). L'assistente IA risponde nella lingua
-  dell'interfaccia e il manuale (*Aiuto ▸ Manuale*) è disponibile in sei lingue (tutte tranne il portoghese).
+  dell'interfaccia e il manuale (*Aiuto ▸ Manuale*) è disponibile in sei lingue (per portoghese e cinese si apre quello inglese).
 - I testi si scrivono in italiano; il **dizionario di progetto** (scheda *Liste → Traduzioni*) contiene
-  inglese, tedesco e cinese per titoli di pagina, testi liberi, descrizioni dei dispositivi, luoghi, commenti
-  PLC e campi del cartiglio.
+  inglese e tedesco per titoli di pagina, testi liberi, descrizioni dei dispositivi, luoghi, commenti PLC e
+  campi del cartiglio.
 - **Lingua degli schemi** (proprietà del progetto, menu *Visualizza* o scheda Traduzioni): schemi, cartiglio,
-  copertina, pagine di lista, panoramiche PLC e schemi delle morsettiere in italiano, inglese, tedesco o
-  cinese semplificato, anche in **due lingue** insieme («Contattore pompa / Pump contactor»). È un'impostazione
-  separata dalla lingua dell'interfaccia.
-- **Dizionario incluso** con i testi fissi (cartiglio, titoli e colonne delle liste) e circa 300 termini
+  copertina, pagine di lista, panoramiche PLC e schemi delle morsettiere in italiano, inglese o tedesco,
+  anche in **due lingue** insieme («Contattore pompa / Pump contactor»). È un'impostazione separata dalla
+  lingua dell'interfaccia.
+- **Dizionario incluso** con i testi fissi (cartiglio, titoli e colonne delle liste) e circa 250 termini
   elettrici comuni. *Proponi traduzioni* riempie i testi mancanti: frase intera se è nel dizionario,
   altrimenti parola per parola (in inglese a ordine invertito, «Lampada guasto» → «Fault lamp»); le proposte
   automatiche sono evidenziate e si confermano con ✓.
@@ -723,8 +724,8 @@ spiegare, controllare o modificare le pagine.
   **Chiedi la correzione**, che rimanda all'assistente errori e problemi.
 - **Pulsanti rapidi**: controlla la pagina, spiega lo schema, avviamento motore, «come si fa…».
 - **Traduzioni con l'IA** (*Progetto → Traduci con l'assistente IA* o scheda *Traduzioni*): i testi senza
-  traduzione, e le proposte parola per parola, vengono tradotti in inglese, tedesco e cinese con la
-  terminologia di settore; restano segnati «da verificare» finché non li confermi.
+  traduzione, e le proposte parola per parola, vengono tradotti in inglese e tedesco con la terminologia
+  di settore; restano segnati «da verificare» finché non li confermi.
 
 ## Pagine in formato testo e assistenti IA
 
@@ -1207,7 +1208,7 @@ Proposte e segnalazioni si raccolgono nelle [Issues](https://github.com/elconfa/
 - [x] Libreria dei simboli in una cartella (un file per simbolo, sottocartelle come gruppi) vista anche dagli agenti IA, editor dei componenti in stile CAD (copia e incolla, maniglie, rotazione, annulla), blocchetti I/O PLC con variabile e commento a 1 e 2 morsetti, unione dei componenti con la stessa sigla, import EPLAN da XML con la macro (0.21)
 - [x] Editor dei componenti con grafica, ingressi, uscite, morsetti e testi del componente; componenti preferiti; simbolo di base modificato al suo posto nella libreria (0.20)
 - [x] Libreria della comunità ([OpenWiring-library](https://github.com/elconfa/OpenWiring-library), CC BY 4.0): scaricare e condividere simboli, cartigli e articoli dall'app; ricerca anche negli articoli collegati, parole chiave, produttore e serie, ordine per uso, controllo della libreria (2.2)
-- [x] Interfaccia in italiano, inglese, francese, tedesco e spagnolo; manuale completo nelle stesse cinque lingue (0.19); russo come sesta lingua; portoghese del Brasile come settima, dalla comunità (2.1.18)
+- [x] Interfaccia in italiano, inglese, francese, tedesco e spagnolo; manuale completo nelle stesse cinque lingue (0.19); russo come sesta lingua; portoghese del Brasile come settima, dalla comunità (2.1.18); cinese semplificato come ottava, dalla comunità (2.2.7)
 - [x] Assistente IA integrato (Claude, ChatGPT, Gemini con account o chiave API), traduzioni con l'IA, pagine automatiche con indice e lista d'acquisto, navigatore dei dispositivi con modifica in blocco ed Excel, struttura =/+, evidenziazione del potenziale, stampa diretta, DXF di tutto il progetto, testi dei simboli sempre leggibili (0.18)
 - [x] Import di schemi da PDF (SEE Electrical), numero filo attraverso i morsetti, colore del conduttore, rimandi con le pagine di fianco alla freccia (0.17)
 - [x] Numeri filo in un punto libero del filo, nuove frecce dei rimandi (0.16)

@@ -31,7 +31,7 @@ import { Icon } from './icons';
 import { tipProps } from './RichTooltip';
 import { fitMenu } from './fitMenu';
 import { startTour } from './Tour';
-import { tx, tn, UI_LANGS, manualLang } from '../i18n/ui';
+import { tx, tn, UI_LANGS, manualUrl } from '../i18n/ui';
 
 /** Un comando della barra: grande (icona sopra, scritta sotto) o piccolo (icona e scritta su una riga) */
 export interface RButton {
@@ -138,6 +138,8 @@ export function ribbonTabs(s: State): RTab[] {
           { icon: 'image', label: tx('Immagine…'), run: () => void insertImageFromFile(), disabled: !schema, title: tx('Foto, logo o disegno (PNG, JPG, SVG…); si incolla anche dagli appunti') },
           { icon: 'table', label: tx('Tabella tensioni'), run: () => { st().setView('schema'); st().insertBlock('voltages'); }, disabled: !schema, title: tx('Tabella «Tensioni utilizzate nello schema elettrico» con i potenziali del progetto (campione della linea, tensione, descrizione); si sposta come un\'immagine, le righe si scrivono in Progetto ▸ Tensioni utilizzate') },
           { icon: 'table', label: tx('Stato revisione fogli'), run: () => { st().setView('schema'); st().insertBlock('revgrid'); }, disabled: !schema, title: tx('Griglia dei fogli con l\'ultima revisione di ciascuno (casella vuota = prima emissione, # = foglio non presente), in alto a destra; di solito va sulla copertina') },
+          { icon: 'table', label: tx('Disegno del connettore…'), run: () => void A.insertConnectorBlock(), disabled: !schema, title: tx('Elenco dei pin, tabella con inserto, custodia e coperchio e faccia di un connettore, come blocco nella pagina') },
+          { icon: 'table', label: tx('Disegno della morsettiera…'), run: () => void A.insertStripBlock(), disabled: !schema, title: tx('Morsetti disegnati con ponticelli, separatori e graffe, e la tabella di cablaggio, come blocco nella pagina') },
           { icon: 'table', label: tx('Miniatura stazione PLC'), run: () => { st().setView('schema'); st().insertBlock('station'); }, disabled: !schema || !st().project.plc.cards.length, title: tx('Piccola immagine della stazione PLC (isola I/O) in alto a destra: moduli in fila per rack e slot, con la freccia sui moduli usati nella pagina; si sposta come un\'immagine') },
           { icon: 'drawing', label: tx('Disegno DXF…'), run: () => void insertDxfDrawing(), disabled: !schema, title: tx('Grafica di un file DXF (linee, cerchi, archi, testi) sulla pagina, 1:1 in mm se ci sta; si sposta e si ridimensiona come un\'immagine') },
         ] },
@@ -156,6 +158,7 @@ export function ribbonTabs(s: State): RTab[] {
           { icon: 'list', label: tx('Liste'), big: true, run: () => st().setDialog('reportPages'), title: tx('Indice, distinta, lista d\'acquisto, dispositivi, morsetti, fili, cavi… come pagine del progetto') },
           { icon: 'cable', label: tx('Disegni dei cavi (cablaggio)'), run: () => { st().syncDrawingPages('cable'); st().setView('schema'); }, disabled: !s.project.cables?.length && !s.project.pages.some(pg => pg.elements.some(e => e.kind === 'wire' && !!e.bundlePart)), title: tx('Una pagina per cavo e per bus fili con l\'articolo di un cavo: estremità, conduttori e tabella; si aggiornano da sole') },
           { icon: 'cable', label: tx('Collegamenti in campo'), run: () => { st().syncDrawingPages('field'); st().setView('schema'); }, disabled: !s.project.cables?.length, title: tx('Una pagina per morsettiera: i morsetti in fila con il numero filo, i cavi che partono con il nome dei conduttori e i dispositivi in campo con i pin; si aggiornano da sole') },
+          { icon: 'cable', label: tx('Schemi di collegamento'), run: () => { st().syncDrawingPages('devconn'); st().setView('schema'); }, title: tx('Una pagina per luogo: i dispositivi come riquadri con i morsetti e, su ogni filo, la destinazione scritta in verticale') },
           { icon: 'connector', label: tx('Piedinature dei connettori'), run: () => { st().syncDrawingPages('connector'); st().setView('schema'); }, title: tx('Una pagina per connettore: faccia con i pin numerati e tabella dei collegamenti') },
           { icon: 'system', label: tx('Schema d\'insieme'), run: () => { st().syncDrawingPages('system'); st().setView('schema'); }, disabled: !s.project.cables?.length, title: tx('Luoghi (quadri, pulsantiere, bordo macchina) con i dispositivi, le foto e i cavi di collegamento') },
           { icon: 'update', label: tx('Aggiorna le pagine di lista'), run: () => st().syncReportPages() },
@@ -194,7 +197,7 @@ export function ribbonTabs(s: State): RTab[] {
         ] },
         { name: tn('Articoli'), items: [
           { icon: 'part', label: tx('Articoli'), big: true, run: () => st().setView('parts'), active: s.view === 'parts' },
-          { icon: 'import', label: tx('Articoli EDZ / XML / CSV…'), run: () => void A.importParts(), title: tx('Importa articoli dai produttori (pacchetti EDZ, XML o CSV)') },
+          { icon: 'import', label: tx('Articoli EDZ / XML / CSV…'), run: () => void A.importParts(), title: tx('Importa articoli dai produttori (pacchetti EDZ, XML o CSV) e cataloghi di OpenECraft (JSON)') },
           { icon: 'table', label: tx('Articoli da Excel…'), run: () => void A.importPartsXlsx(), title: tx('Aggiunge e aggiorna gli articoli dal foglio Excel (colonna «Codice articolo» come chiave)') },
         ] },
         { name: tn('Reti'), items: [
@@ -298,8 +301,9 @@ export function ribbonTabs(s: State): RTab[] {
     {
       id: 'help', name: tn('Aiuto'), groups: [
         { name: tn('Aiuto'), items: [
-          { icon: 'help', label: tx('Manuale'), big: true, run: () => window.open(`https://github.com/elconfa/OpenWiring/blob/main/docs/manuale/${manualLang()}/00-indice.md`, '_blank'), title: tx('Il manuale completo con foto ed esempi (sul sito del progetto)') },
+          { icon: 'help', label: tx('Manuale'), big: true, run: () => window.open(manualUrl(), '_blank'), title: tx('Il manuale completo con foto ed esempi (sul sito del progetto)') },
           { icon: 'next', label: tx('Giro guidato'), run: startTour, title: tx('Le parti della finestra, passo per passo') },
+          { icon: 'folder', label: tx('Progetti d\'esempio…'), run: () => st().setDialog('examples'), title: tx('Dieci progetti pronti, dal circuito più semplice alla macchina completa') },
           { icon: 'keyboard', label: tx('Scorciatoie da tastiera…'), run: () => openSettingsAt('shortcuts'), title: tx('Elenco dei tasti dei comandi, da cambiare e da stampare') },
           { icon: 'ai', label: tx('Guida per agenti IA (.md)…'), run: () => void A.saveAgentGuide() },
         ] },

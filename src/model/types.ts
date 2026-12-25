@@ -190,6 +190,11 @@ export interface SymbolDef {
   func?: string;
   /** Numero del simbolo nella norma IEC 60617 (es. S00227), se lo è */
   iec60617?: string;
+  /**
+   * Indirizzo web della scheda tecnica o del manuale pubblico del dispositivo da cui è disegnato il
+   * simbolo (frontali di schede PLC, controllori, robot…): va con il simbolo nella libreria della comunità
+   */
+  datasheet?: string;
   /** Id di altri simboli unificati con questo (doppioni): i progetti che li usano passano a questo */
   aliases?: string[];
   /** Simbolo che non compare nell'elenco della libreria (es. i canali dei gruppi I/O PLC) */
@@ -691,6 +696,8 @@ export interface ConnectorData {
   gender?: 'M' | 'F' | 'MF';
   /** Custodia scritta a mano (es. "ILME CHI 77.27 base da parete"); assente = quella del tipo */
   housing?: string;
+  /** Coperchio o custodia della controparte (es. "ILME CHO 06 L16"), scritto in fondo alla tabella del connettore */
+  cover?: string;
   /** Riquadro del connettore sullo schema (assente = sì) */
   frame?: boolean;
   /** Scritta del riquadro (sigla, tipo, genere) nascosta */
@@ -728,8 +735,14 @@ export interface BlockItem {
   id: string;
   x: number;
   y: number;
-  /** voltages: tabella delle tensioni; station: miniatura dell'isola I/O (stationMini.ts); revgrid: stato revisione fogli (revisionGrid.ts); cover: parte della copertina (cover.ts) */
-  block: 'voltages' | 'station' | 'revgrid' | 'cover';
+  /** connector: elenco dei pin, tabella e faccia del connettore (connectorBlock.ts); strip: morsettiera disegnata con la tabella (stripBlock.ts); voltages: tabella delle tensioni; station: miniatura dell'isola I/O (stationMini.ts); revgrid: stato revisione fogli (revisionGrid.ts); cover: parte della copertina (cover.ts) */
+  block: 'voltages' | 'station' | 'revgrid' | 'cover' | 'connector' | 'strip';
+  /** Connettore mostrato (block 'connector'): sigla senza trattino */
+  conn?: string;
+  /** Morsettiera mostrata (block 'strip': morsetti disegnati e tabella di cablaggio, stripBlock.ts) */
+  strip?: string;
+  /** Blocco della morsettiera senza la tabella di cablaggio */
+  noTable?: boolean;
   /** Parte della copertina (block 'cover') */
   part?: CoverPart;
   /** Miniatura: stazione PLC mostrata (assente = quella dei canali disegnati nella pagina) */
@@ -857,7 +870,7 @@ export interface Cable {
  * Tipi di pagina; cable (cablaggio di un cavo), connector (piedinatura di un connettore) e system
  * (schema d'insieme) si disegnano da soli dai dati del progetto (vedi drawings.ts)
  */
-export type PageType = 'multiline' | 'singleline' | 'cover' | 'notes' | 'plc' | 'strip' | 'layout' | 'network' | 'report' | 'cable' | 'connector' | 'system' | 'field';
+export type PageType = 'multiline' | 'singleline' | 'cover' | 'notes' | 'plc' | 'strip' | 'layout' | 'network' | 'report' | 'cable' | 'connector' | 'system' | 'field' | 'devconn';
 
 export interface Page {
   id: string;
@@ -902,6 +915,13 @@ export interface Page {
   userProps?: Record<string, string>;
   /** Larghezze delle colonne delle tabelle materiali in questa pagina (assente = quelle del progetto) */
   partTableCols?: PartTableCols;
+  /**
+   * Testi di funzione delle colonne (uno per colonna, dalla prima): fascia in alto o in basso
+   * nell'area di disegno; colonne vicine con lo stesso testo sono una cella sola (vedi columnTexts.ts)
+   */
+  columnTexts?: string[];
+  /** Fascia dei testi delle colonne in fondo all'area di disegno invece che in alto */
+  columnTextsBottom?: boolean;
 }
 
 /** Larghezze in mm delle colonne delle tabelle materiali */
@@ -957,11 +977,26 @@ export interface Part {
   descr1?: string;
   descr2?: string;
   productGroup?: string;
+  /** Sottogruppo del prodotto (es. «Contattori di potenza»), come in OpenECraft e nella libreria della comunità */
+  subGroup?: string;
+  /** Dati elettrici principali, testo con l'unità (es. «24 V DC», «9 A», «4 kW»): non sono numeri perché spesso sono campi («100–240 V AC») */
+  voltage?: string;
+  current?: string;
+  power?: string;
   width?: number;
   height?: number;
   depth?: number;
   weight?: number;
   price?: number;
+  /** Valuta del prezzo (es. EUR); vuoto = quella di sempre */
+  currency?: string;
+  /** Il prezzo vale per questo numero di pezzi (di serie 1) */
+  priceUnit?: number;
+  /** Pezzi per confezione e unità di quantità (pz, m…) */
+  packQty?: number;
+  qtyUnit?: string;
+  /** Licenza o fonte dei dati, come la dichiara chi ha scritto l'articolo (es. «dalla scheda tecnica del costruttore», «Apache-2.0, OpenECraft») */
+  license?: string;
   note?: string;
   macro?: string;
   /** Simbolo da usare nello schema per questo articolo (al posto della scatola nera) */
@@ -1124,6 +1159,8 @@ export interface ProjectSettings {
    * sulle linee e il rimando a sinistra (predefinito), oppure il testo compatto con il disegnino
    */
   contactImageStyle?: 'symbols' | 'text';
+  /** Codice d'ordine dell'articolo (o tipo) scritto sopra l'immagine dei contatti, come EPLAN */
+  contactImageOrder?: boolean;
   /**
    * Sezione e colore del filo su una lineetta obliqua che si sposta lungo il filo (predefinito);
    * false: scritti attaccati al numero filo
@@ -1633,7 +1670,7 @@ export interface CoverStyle {
 }
 
 /** Pagine «schema della morsettiera»: altezze dei caratteri e delle righe in mm */
-export type DrawingStyleKind = 'cable' | 'connector' | 'system' | 'plc' | 'field';
+export type DrawingStyleKind = 'cable' | 'connector' | 'system' | 'plc' | 'field' | 'devconn';
 /** Testi in mm (vuoto = di serie) e colonne nascoste (chiavi, vedi model/drawingStyle) */
 export interface DrawingStyle {
   titleSize?: number;
@@ -1656,6 +1693,8 @@ export interface StripStyle {
   /** Colonne nascoste e larghezze in mm (ext, extWire, intWire, int, loc) */
   hide?: string[];
   widths?: Record<string, number>;
+  /** graphic: morsetti disegnati con la tabella di cablaggio (stripBlock.ts); assente = elenco a righe */
+  mode?: 'graphic';
 }
 
 export interface AcceptedIssue { note?: string; date: string; author?: string }

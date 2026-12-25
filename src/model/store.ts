@@ -42,6 +42,7 @@ import { listEntries, updateList as updateListModel, deleteList as deleteListMod
 import { planTerminalRow, applyTerminalRow, type TerminalPick, type TerminalRowMode } from './terminalRow';
 import { stationMiniPlace } from './stationMini';
 import { revGridPlace } from './revisionGrid';
+import { renamePartRefs } from './partPrefix';
 import { newCable, dropOrphanCables, remarkCable, repairPartCables, cableFromPart, crossedWires, copyCableProps, pasteCableProps, lockCableConductors, syncCablesWithPart, differsFromPart, type CableClip } from './cables';
 import { allocateChannel, cardByTag, PLC_CARD_TYPES, newCard, cardType, reassignAddresses, adaptAddressFormat, keepAnalogFirst, stationFormat, needsReassign, cardFromPart, applyTagImport, syncOverviewPages, stationNames, type TagImportRow, type TagImportResult } from './plc';
 import { DEFAULT_SETTINGS, DEVICE_FIELDS, PIN_OWN_FIELDS, AUX_OWN_FIELDS } from './types';
@@ -122,7 +123,7 @@ export interface OpenProject {
   pageId: string;
 }
 
-export type Dialog = 'release' | 'revisions' | 'reportStyle' | 'cover' | 'stripStyle' | 'drawingStyle' | 'cableStyle' | 'pdf' | 'print' | 'search' | 'labels' | 'about' | 'text' | 'ai' | 'aiSettings' | 'reportPages' | 'settings' | 'userProps' | 'props' | 'start' | 'customLists' | 'palette' | 'backstage' | 'netAddresses' | 'voltages' | 'community' | 'libraryCheck' | null;
+export type Dialog = 'release' | 'revisions' | 'reportStyle' | 'cover' | 'stripStyle' | 'drawingStyle' | 'cableStyle' | 'pdf' | 'print' | 'search' | 'labels' | 'about' | 'text' | 'ai' | 'aiSettings' | 'reportPages' | 'settings' | 'userProps' | 'props' | 'start' | 'customLists' | 'palette' | 'backstage' | 'netAddresses' | 'voltages' | 'community' | 'libraryCheck' | 'examples' | null;
 
 /** Oggetto a cui va il valore di una proprietà definita dall'utente */
 export type UserPropTarget = { kind: 'device'; instId: string } | { kind: 'page'; pageId: string } | { kind: 'project' } | { kind: 'wire'; wireId: string } | { kind: 'part'; partNr: string };
@@ -704,6 +705,11 @@ export interface State {
   removePart(partNr: string): void;
   /** Toglie più articoli dalla libreria (i progetti conservano i loro) */
   removeParts(partNrs: string[]): void;
+  /**
+   * Cambia i codici degli articoli (vecchio → nuovo) nella libreria, nei set degli altri articoli e nel
+   * progetto aperto; full: gli articoli da rinominare già completi (attributi e foto dal database)
+   */
+  renamePartNumbers(changes: [string, string][], full: Part[]): number;
   /** Toglie l'articolo dal progetto aperto: dalla copia del progetto e da dispositivi, morsetti, cavi… */
   removePartFromProject(partNr: string): void;
   /**
@@ -1023,7 +1029,7 @@ export const useStore = create<State>((set, get) => {
     syncDrawingPages(kind) {
       let r = { added: 0, removed: 0 };
       get().commit(p => { r = syncDrawingPagesModel(p, kind, get().library); });
-      const what = kind === 'cable' ? tx('Disegni dei cavi') : kind === 'connector' ? tx('Piedinature dei connettori') : kind === 'field' ? tx('Collegamenti in campo') : tx('Schema d\'insieme');
+      const what = kind === 'cable' ? tx('Disegni dei cavi') : kind === 'connector' ? tx('Piedinature dei connettori') : kind === 'field' ? tx('Collegamenti in campo') : kind === 'devconn' ? tx('Schemi di collegamento') : tx('Schema d\'insieme');
       get().logMsg(r.added || r.removed ? tx('{0}: {1} pagine aggiunte{2}', what, r.added, r.removed ? `, ${r.removed} rimosse` : '') : tx('{0}: pagine già aggiornate', what));
       // Si va alla prima pagina del tipo
       const pg = get().project.pages.find(x => x.type === kind);
@@ -2536,7 +2542,7 @@ export const useStore = create<State>((set, get) => {
     openListStyleOf(pg) {
       if (pg.type === 'report' && pg.report) get().openReportStyle(pg.report);
       else if (pg.type === 'strip') set({ dialog: 'stripStyle' });
-      else if (pg.type === 'cable' || pg.type === 'connector' || pg.type === 'system' || pg.type === 'field' || (pg.type === 'plc' && pg.cardId)) get().openDrawingStyle(pg.type as DrawingStyleKind);
+      else if (pg.type === 'cable' || pg.type === 'connector' || pg.type === 'system' || pg.type === 'field' || pg.type === 'devconn' || (pg.type === 'plc' && pg.cardId)) get().openDrawingStyle(pg.type as DrawingStyleKind);
       else return false;
       return true;
     },
@@ -3316,6 +3322,25 @@ export const useStore = create<State>((set, get) => {
       const library = get().library.filter(p => !drop.has(p.partNr));
       set({ library });
       persistLibrary(library);
+    },
+    renamePartNumbers(changes, full) {
+      const map = new Map(changes);
+      if (!map.size) return 0;
+      const fullBy = new Map(full.map(p => [p.partNr, p]));
+      const library = get().library.map(p => {
+        const to = map.get(p.partNr);
+        if (to) { const f = structuredClone({ ...(fullBy.get(p.partNr) ?? p), partNr: to }); delete f.lite; renamePartRefs(f.kit, map); return f; }
+        if (!p.kit?.some(k => map.has(k.partNr))) return p;
+        const c = { ...p, kit: structuredClone(p.kit) };
+        renamePartRefs(c.kit, map);
+        return c;
+      }).sort((a, b) => a.partNr.localeCompare(b.partNr));
+      set({ library });
+      persistLibrary(library);
+      let n = 0;
+      const txt = JSON.stringify(get().project);
+      if ([...map.keys()].some(k => txt.includes(JSON.stringify(k)))) get().commit(p => { n = renamePartRefs(p, map); });
+      return n;
     },
     removePartFromProject(partNr) {
       get().commit(p => {

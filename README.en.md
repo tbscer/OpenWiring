@@ -4,7 +4,7 @@
 
 <p align="center">
   <b>Open-source electrical CAD for multi-line schematics, control cabinets, terminal strips, cables and PLCs</b><br>
-  macOS · Windows · user interface in English, Italiano, Français, Deutsch, Español, Русский, 简体中文
+  macOS · Windows · user interface in English, Italiano, Français, Deutsch, Español, Русский, Português (Brasil), 简体中文
 </p>
 
 <p align="center">
@@ -13,7 +13,7 @@
   <img alt="macOS and Windows" src="https://img.shields.io/badge/platforms-macOS%20%7C%20Windows-lightgrey">
 </p>
 
-<p align="center"><a href="https://elconfa.github.io/OpenWiring/"><b>Website</b></a> · <a href="https://elconfa.github.io/OpenWiring/manual/en/index.html"><b>Online manual (20 chapters)</b></a> · <a href="README.md">Versione italiana</a></p>
+<p align="center"><a href="https://elconfa.github.io/OpenWiring/"><b>Website</b></a> · <a href="https://elconfa.github.io/OpenWiring/app/"><b>Try online</b></a> (in the browser, no installation) · <a href="https://elconfa.github.io/OpenWiring/manual/en/index.html"><b>Online manual (20 chapters)</b></a> · <a href="README.md">Versione italiana</a></p>
 
 OpenWiring is an electrical CAD program for industrial automation. You don't draw lines, you draw
 **connected devices**: the program knows that contact `-2K1 13-14` belongs to coil `-2K1`, that two wires

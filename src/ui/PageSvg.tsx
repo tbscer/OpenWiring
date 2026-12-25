@@ -1,4 +1,9 @@
 // Rendering SVG di una pagina di schema: usato sia dall'editor sia dall'export PDF.
+import { connectorBlockDrawing } from '../model/connectorBlock';
+import { stripBlockDrawing } from '../model/stripBlock';
+import { connectorSheet } from '../model/drawings';
+import { ConnectorBlockSvg } from './ConnectorBlockSvg';
+import { columnCells, hasColumnTexts, COLUMN_BAND } from '../model/columnTexts';
 import type { ReportSheet, RevisionCloud } from '../model/derive';
 import { blockBox, voltageTableDrawing } from '../model/voltages';
 import { stationMiniDrawing, type StationMiniDrawing } from '../model/stationMini';
@@ -257,6 +262,8 @@ export interface PageDerived {
   deviceLines: Map<string, string[]>;
   /** Valori dei testi del componente (campi del simbolo) per elemento */
   deviceFields: Map<string, Partial<Record<FieldKey, string>>>;
+  /** Codice d'ordine da scrivere sopra l'immagine dei contatti (id dell'elemento principale → codice) */
+  contactOrder?: Map<string, string>;
   /** Colore e altezza di ogni tipo di testo (impostazioni del progetto) */
   textStyles?: Record<TextStyleKey, Required<TextStyle>>;
   /** Proprietà mostrate o nascoste sullo schema per elemento (vedi visibility.ts) */
@@ -393,7 +400,7 @@ function ContactGlyph({ kind, x, y, k, color }: { kind: string; x: number; y: nu
  * lame sulla verticale cx. bottom: righe che finiscono a y (in fondo alla pagina), altrimenti che
  * cominciano a y (sotto il simbolo)
  */
-function ContactImageSymbols({ contacts, cx, y, bottom, xs, fill }: { contacts: NonNullable<CrossRefInfo['contacts']>; cx: number; y: number; bottom: boolean; xs: number; fill: string }) {
+function ContactImageSymbols({ contacts, cx, y, bottom, xs, fill, order }: { contacts: NonNullable<CrossRefInfo['contacts']>; cx: number; y: number; bottom: boolean; xs: number; fill: string; order?: string }) {
   const rows = contactImageRows(contacts);
   if (!rows.length) return null;
   const { s, pinSize } = contactImageScale(xs);
@@ -404,6 +411,7 @@ function ContactImageSymbols({ contacts, cx, y, bottom, xs, fill }: { contacts: 
   return (
     <g fill={fill} fontSize={pinSize}>
       <line x1={cx} y1={y0 + st.top} x2={cx} y2={y0 + st.bottom} stroke={look.ink} strokeWidth={0.18} strokeDasharray="1 0.6" />
+      {order && <text x={ox + Math.max(...geo.flatMap(g => g.labels.map(l => l.x))) + pinSize * 1.4} y={y0 + st.ys[0]} stroke="none" fontSize={xs}>{order}</text>}
       {rows.map((r, i) => {
         const g = geo[i], yr = y0 + st.ys[i];
         return (
@@ -499,7 +507,7 @@ export const SymbolView = memo(function SymbolView({ inst, sym, derived, selecte
       // Simboli dei contatti sulla verticale della bobina: in fondo alla pagina o sotto il simbolo
       const cx = (Math.min(...ws.map(w => w.x)) + Math.max(...ws.map(w => w.x))) / 2;
       const xs = Math.round(sXref.size * 0.9 * 100) / 100;
-      mirrorBox = <ContactImageSymbols contacts={xr.contacts} cx={cx} y={atBottom ? FRAME.bottom - 1.2 : Math.max(...ws.map(w => w.y)) + 3} bottom={atBottom} xs={xs} fill={sXref.fill ?? look.ink} />;
+      mirrorBox = <ContactImageSymbols contacts={xr.contacts} cx={cx} y={atBottom ? FRAME.bottom - 1.2 : Math.max(...ws.map(w => w.y)) + 3} bottom={atBottom} xs={xs} fill={sXref.fill ?? look.ink} order={derived.contactOrder?.get(inst.id)} />;
     } else if (atBottom) {
       // Come EPLAN: in fondo alla pagina, sotto la barra 0 V, sulla verticale della bobina.
       // Contatti NA (e altri) a sinistra della linea, NC a destra
@@ -535,15 +543,19 @@ export const SymbolView = memo(function SymbolView({ inst, sym, derived, selecte
       mirrorBox = (
         <g fill={sXref.fill ?? look.ink} fontSize={xs}>
           <line x1={cx} y1={y0 - step + 0.6} x2={cx} y2={yb + 0.8} stroke={look.ink} strokeWidth={0.2} />
+          {derived.contactOrder?.get(inst.id) && <text x={cx + 1.6} y={y0 - step + 0.4} stroke="none">{derived.contactOrder.get(inst.id)}</text>}
           <g stroke="none">{col(left, -1)}{col(right, 1)}</g>
         </g>
       );
     } else {
-      const y0 = Math.max(...ws.map(w => w.y)) + 3;
+      const order = derived.contactOrder?.get(inst.id);
+      const yo = Math.max(...ws.map(w => w.y)) + 3;
+      const y0 = order ? yo + sXref.size * 1.37 : yo;
       const x0 = Math.min(...ws.map(w => w.x)) - 4;
       const k = sXref.size / 1.9, g = CONTACT_GLYPH_W * k;
       mirrorBox = (
         <g fill={sXref.fill ?? look.ink} stroke="none" fontSize={sXref.size * 0.95}>
+          {order && <text x={x0} y={yo}>{order}</text>}
           {textContacts.map((c, i) => (
             <g key={i}>
               <ContactGlyph kind={c.kind} x={x0} y={y0 + i * sXref.size * 1.37 - sXref.size * 0.35} k={k} color={sXref.fill ?? look.ink} />
@@ -732,6 +744,7 @@ export function Frame({ project, page, pageIndex }: { project: Project; page: Pa
       ))}
       <rect x={FRAME.left} y={FRAME.top - 5} width={FRAME.right - FRAME.left} height={5} />
       <rect x={FRAME.left} y={FRAME.bottom} width={FRAME.right - FRAME.left} height={4} />
+      {hasColumnTexts(page) && <ColumnTextBand page={page} colW={colW} />}
       {ROWS > 0 && (() => {
         // Righe A, B, C… in una fascia di 4 mm sui due lati della cornice
         const rowH = (FRAME.bottom - FRAME.top) / ROWS;
@@ -748,6 +761,29 @@ export function Frame({ project, page, pageIndex }: { project: Project; page: Pa
         ]);
       })()}
       <TitleBlockView project={project} page={page} pageIndex={pageIndex} />
+    </g>
+  );
+}
+
+/** Fascia dei testi di funzione delle colonne, in alto o in fondo all'area di disegno */
+function ColumnTextBand({ page, colW }: { page: Page; colW: number }) {
+  const y0 = page.columnTextsBottom ? FRAME.bottom - COLUMN_BAND : FRAME.top;
+  const size = 2.2;
+  return (
+    <g>
+      <rect x={FRAME.left} y={y0} width={FRAME.right - FRAME.left} height={COLUMN_BAND} />
+      {columnCells(page.columnTexts).map(c => {
+        const x0 = FRAME.left + c.from * colW, w = (c.to - c.from + 1) * colW;
+        // Testo troppo lungo per la cella: tagliato con «…»
+        const max = Math.max(3, Math.floor((w - 1.5) / (size * 0.55)));
+        const text = c.text.length > max ? `${c.text.slice(0, max - 1)}…` : c.text;
+        return (
+          <g key={c.from}>
+            {c.from > 0 && <line x1={x0} y1={y0} x2={x0} y2={y0 + COLUMN_BAND} />}
+            {text && <text x={x0 + w / 2} y={y0 + COLUMN_BAND / 2 + size * 0.36} fontSize={size} textAnchor="middle" stroke="none" fill={look.ink}>{text}</text>}
+          </g>
+        );
+      })}
     </g>
   );
 }
@@ -1116,6 +1152,30 @@ function PartTableView({ tb, at, selected }: { tb: PartTable; at: Pt; selected: 
 
 /** Tabella «Tensioni utilizzate nello schema elettrico» (blocco della pagina, vedi voltages.ts) */
 /** Miniatura dell'isola I/O: moduli in fila, quelli usati nella pagina in grigio con la freccia (punto 187) */
+/** Blocco del connettore in una pagina qualsiasi: elenco dei pin, tabella e faccia */
+function StripBlockView({ project, block, selected }: { project: Project; block: BlockItem; selected: boolean }) {
+  const d = stripBlockDrawing(project, block.strip ?? '', [], undefined, { table: !block.noTable });
+  return <g data-id={block.id}><ConnectorBlockSvg d={d} x={block.x} y={block.y} ink={selected ? SEL : look.ink} t={tx} /></g>;
+}
+
+/** Pagina della morsettiera in modo grafico: i morsetti del foglio disegnati, con la tabella di cablaggio */
+function StripGraphic({ project, data, t }: { project: Project; data?: StripSheetData; t: (s: string) => string }) {
+  if (!data) return <text x={30} y={30} fontSize={4} fill="#cf222e">{tx('Morsettiera vuota o eliminata: rigenera gli schemi dalla vista Morsettiere')}</text>;
+  const d = stripBlockDrawing(project, data.strip, [], undefined, { rows: data.rows, endStopTop: data.endStopTop, endStopBottom: data.endStopBottom, endPlate: data.endPlate });
+  return (
+    <g>
+      <ConnectorBlockSvg d={d} x={28} y={24} t={t} />
+      {data.sheets > 1 && <text x={28} y={20} fontSize={2.2} fill="#8a929c">{tx('foglio {0} di {1}', data.sheet + 1, data.sheets)}</text>}
+      {data.accessories && <text x={28} y={24 + d.h + 6} fontSize={2} fill={look.ink}>{`${t('Accessori')}: ${data.accessories.join('  ·  ')}`}</text>}
+    </g>
+  );
+}
+
+function ConnectorBlockView({ project, block, selected }: { project: Project; block: BlockItem; selected: boolean }) {
+  const d = connectorBlockDrawing(project, connectorSheet(project, block.conn ?? ''), []);
+  return <g data-id={block.id}><ConnectorBlockSvg d={d} x={block.x} y={block.y} ink={selected ? SEL : look.ink} t={tx} /></g>;
+}
+
 function StationMiniView({ project, block, selected }: { project: Project; block: BlockItem; selected: boolean }) {
   const d: StationMiniDrawing = block.block === 'revgrid' ? revGridDrawing(project, block) : stationMiniDrawing(project, block);
   const ink = selected ? SEL : look.ink;
@@ -1451,7 +1511,9 @@ export function PageContent({ project, page, pageIndex, derived, selection, offs
       {!bare && page.type === 'cover' && coverStyleOf(project).frame === 'border' && <rect x={FRAME.left} y={FRAME.top} width={FRAME.right - FRAME.left} height={TITLE_TOP + TB_H - FRAME.top} fill="none" stroke={look.ink} strokeWidth={look.w.frame} />}
       {derived.projected && <ProjectedZone project={project} page={page} data={derived.projected} />}
       {page.type === 'plc' && <g transform={fixedLayoutFit()}><PlcOverview data={derived.overview} t={L.t} S={drawingStyleOf(project, 'plc')} /></g>}
-      {page.type === 'strip' && <g transform={fixedLayoutFit()}><StripDiagram data={derived.stripSheet} t={L.t} style={stripTextOf(project)} cols={project.settings?.stripStyle} /></g>}
+      {page.type === 'strip' && <g transform={fixedLayoutFit()}>{project.settings?.stripStyle?.mode === 'graphic'
+        ? <StripGraphic project={project} data={derived.stripSheet} t={L.t} />
+        : <StripDiagram data={derived.stripSheet} t={L.t} style={stripTextOf(project)} cols={project.settings?.stripStyle} />}</g>}
       {page.type === 'report' && <ReportPage data={derived.reportSheet} />}
       {derived.drawing && <DrawingPage d={derived.drawing} t={L.t} project={project} />}
       {derived.connFrames?.map((f, i) => (
@@ -1532,6 +1594,8 @@ export function PageContent({ project, page, pageIndex, derived, selection, offs
         if (e.kind === 'zone' || e.kind === 'nofit') return null; // riquadri di luogo sotto a tutto, «non montato» sopra
         if (e.kind === 'image') return e.front ? <ImageView key={e.id} img={e} selected={sel} offset={off} /> : null;
         if (e.kind === 'block' && (e.block === 'station' || e.block === 'revgrid')) return <g key={e.id} transform={tr}><StationMiniView project={project} block={e} selected={sel} /></g>;
+        if (e.kind === 'block' && e.block === 'strip') return <g key={e.id} transform={tr}><StripBlockView project={project} block={e} selected={sel} /></g>;
+        if (e.kind === 'block' && e.block === 'connector') return <g key={e.id} transform={tr}><ConnectorBlockView project={project} block={e} selected={sel} /></g>;
         if (e.kind === 'block' && e.block === 'cover') return <g key={e.id} transform={tr}><CoverBlockView project={project} block={e} selected={sel} /></g>;
         if (e.kind === 'block') return <g key={e.id} transform={tr}><VoltageTableView project={project} block={e} selected={sel} /></g>;
         if (e.kind === 'text') {

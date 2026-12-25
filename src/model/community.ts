@@ -27,6 +27,8 @@ export const DXF_OWN = 'DXF (disegno proprio)';
  * il simbolo) e non blocca l'invio. Uguale a IMPORTED in scripts/lib.mjs del repository.
  */
 export const IMPORTED_SOURCE = /EPLAN|\bEDZ\b|Data Portal|QElectroTech|^Import PDF$|^DXF$/i;
+/** Simboli presi da OpenECraft: sono già nella libreria della comunità con la loro licenza */
+export const OPENECRAFT_SOURCE = /^OpenECraft\b/;
 /** Dimensione massima di un file della libreria (come MAX_BYTES del repository) */
 export const MAX_FILE_BYTES = 1024 * 1024;
 /** Testo massimo incollato in una sola issue (il corpo di un'issue arriva a 65 536 caratteri) */
@@ -67,6 +69,7 @@ export const shareHash = (s: SymbolDef) => canonicalHash({ ...s, func: s.func &&
 export function shareBlock(s: SymbolDef): string | undefined {
   if (s.hidden || s.plcGroup) return tx('simbolo interno del programma');
   if (s.source && IMPORTED_SOURCE.test(s.source)) return tx('importato ({0}): si condividono solo i simboli disegnati da te', s.source);
+  if (s.source && OPENECRAFT_SOURCE.test(s.source)) return tx('simbolo di OpenECraft: è già nella libreria della comunità con la sua licenza');
   if (!s.prims.length) return tx('senza grafica');
   const kb = Math.round(JSON.stringify(s, null, 1).length / 1024);
   if (kb * 1024 > MAX_FILE_BYTES) return tx('troppo grande ({0} KB, massimo 1024 KB): semplifica la grafica', kb);
@@ -111,19 +114,27 @@ export async function localStates(library: SymbolDef[], index: CommunityEntry[])
   return out;
 }
 
-export type RemoteState = 'new' | 'update' | 'installed' | 'conflict';
+/** differs: un proprio simbolo non collegato con lo stesso nome e la stessa categoria, ma disegno o dati diversi */
+export type RemoteState = 'new' | 'update' | 'installed' | 'conflict' | 'differs';
 
 /**
  * Simboli della comunità rispetto alla libreria personale: nuovo, aggiornato (la copia locale non è
- * stata modificata), installato, o cambiato da entrambe le parti (conflict: si installa come copia)
+ * stata modificata), installato, cambiato da entrambe le parti (conflict: si installa come copia) o
+ * diverso da un proprio simbolo con lo stesso nome non ancora collegato (differs: si aggiorna quello)
  */
 export async function remoteStates(index: CommunityEntry[], library: SymbolDef[]): Promise<{ entry: CommunityEntry; state: RemoteState; local?: SymbolDef }[]> {
   const byId = new Map(library.filter(s => s.community).map(s => [s.community!.id, s]));
   const hashes = new Set([...(await Promise.all(library.map(s => canonicalHash(s)))), ...(await Promise.all(library.map(shareHash)))]);
+  const own = library.filter(s => !s.community && !s.hidden);
   const out = [];
   for (const entry of index) {
     const local = byId.get(entry.id);
-    if (!local) { out.push({ entry, state: (hashes.has(entry.h) ? 'installed' : 'new') as RemoteState }); continue; }
+    if (!local) {
+      if (hashes.has(entry.h)) { out.push({ entry, state: 'installed' as RemoteState }); continue; }
+      const named = own.find(s => s.name.trim().toLowerCase() === entry.name.trim().toLowerCase() && shareCategory(s) === entry.category);
+      out.push(named ? { entry, state: 'differs' as RemoteState, local: named } : { entry, state: 'new' as RemoteState });
+      continue;
+    }
     if (local.community!.h === entry.h) { out.push({ entry, state: 'installed' as RemoteState, local }); continue; }
     const localH = await canonicalHash(local), cur = await shareHash(local);
     const base = local.community!.lh ?? local.community!.h;
@@ -144,7 +155,7 @@ export function installedSymbol(entry: CommunityEntry, text: string, opts: { cop
     category: `${COMMUNITY_CATEGORY} / ${entry.category}`,
     letter: sym.letter ?? '', role: sym.role ?? 'single',
     source: COMMUNITY_SOURCE,
-    community: { id: entry.id, h: entry.h, author: community?.author ?? entry.author, license: COMMUNITY_LICENSE, ...(community?.github ? { github: community.github } : {}) },
+    community: { id: entry.id, h: entry.h, author: community?.author ?? entry.author, license: (community as { license?: string } | undefined)?.license ?? entry.license ?? COMMUNITY_LICENSE, ...(community?.github ? { github: community.github } : {}) },
   };
   return out;
 }

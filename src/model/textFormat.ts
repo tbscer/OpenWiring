@@ -24,7 +24,7 @@ import type { ProjectInfo, IoKind, WireDef, CableLine, CableLineShow, CableLabel
 const TYPE_NAMES: Partial<Record<PageType, string>> = { multiline: 'schema', singleline: 'unifilare', network: 'rete' };
 const TYPE_OF: Record<string, PageType> = { schema: 'multiline', multifilare: 'multiline', unifilare: 'singleline', rete: 'network' };
 /** Pagine generate dal programma: si esporta solo l'intestazione */
-const GENERATED: PageType[] = ['cover', 'plc', 'strip', 'layout', 'report', 'notes', 'cable', 'connector', 'system', 'field'];
+const GENERATED: PageType[] = ['cover', 'plc', 'strip', 'layout', 'report', 'notes', 'cable', 'connector', 'system', 'field', 'devconn'];
 
 const SYMBOL_ATTRS: [string, keyof SymbolInstance][] = [
   ['descr', 'description'], ['dati', 'techData'], ['articolo', 'partNr'], ['costruttore', 'manufacturer'], ['tipo', 'typeNr'],
@@ -51,7 +51,7 @@ export const TEXT_HELP = `# OpenWiring testo v1 — pagine di schema in formato 
 # morsettiera -<sigla> [articolo=…] [fermo=… fermi=2] [piastra=… piastre=1] [ponticello=…] [separatore=…]
 #     [riserve="11 12"] [articoliriserve="11=WDU 2.5"] [separatori="3 7"] [ponticelli="pettine:1,2,3 | fisso:4,5:WQV 2.5/2"]
 #     [accessori="[{\\"partNr\\":\\"TS35\\",\\"qty\\":1,\\"note\\":\\"guida 1 m\\"}]"]   (JSON tra virgolette, con \\" dentro)
-# connettore -<sigla> [tipo=ilme-cne-16] [genere=M|F|MF] [pin=16] [descr="…"] [custodia="…"]
+# connettore -<sigla> [tipo=ilme-cne-16] [genere=M|F|MF] [pin=16] [descr="…"] [custodia="…"] [coperchio="…"]
 #     (tipi: ilme-ck-03…12, ilme-cne-06/10/16/24, ilme-cse-…, ilme-cqe-10/18/32/46, ilme-cdd-24/42/72/108;
 #     i pin sullo schema sono simboli conn_male / conn_female / conn_pair con sigla -X10:1 … -X10:PE)
 # simbolodef <id> "<nome>" lettera=U [ruolo=dispositivo|bobina|contatto] [categoria="…"]
@@ -115,7 +115,9 @@ export const TEXT_HELP = `# OpenWiring testo v1 — pagine di schema in formato 
 # testo @x,y [h=3] [l=60] [rot=90] [allinea=sinistra|centro|destra] "<testo>"   (l: larghezza del riquadro in mm, a capo da solo)
 # blocco tensioni @x,y   (tabella «Tensioni utilizzate nello schema elettrico», angolo in alto a sinistra)
 # blocco stazione @x,y ["PLC1"]   (miniatura dell'isola I/O con la freccia sui moduli usati nella pagina; senza nome la stazione della pagina)
+# blocco connettore @x,y -<sigla>   (elenco dei pin, tabella con inserto, custodia e coperchio, faccia dei connettori industriali)
 # blocco revisioni @x,y [colonne=16]   (stato revisione fogli, di solito sulla copertina: sotto ogni foglio l'ultima revisione che l'ha cambiato)
+# colonne 1="<testo>" 2="<testo>" … [posizione=sopra|sotto]   (testi di funzione delle colonne della pagina; colonne vicine con lo stesso testo diventano una cella)
 # nonmontato @x,y <larghezza>x<altezza>   (riquadro grigio: le parti dentro restano sullo schema ma non si montano: niente distinta, targhette, liste)
 # riquadro +<luogo> @x,y <larghezza>x<altezza> [scritta=dx,dy] [solosigla[=no]] [aspetto="linea=#c00;spessore=0,3;h=2,8;testo=#000"]   (riquadro di luogo; scritta rispetto all'angolo in alto a sinistra)
 # lineacavo -<sigla> x,y x,y [principale] [testi="sigla=si;tipo=no;sezione=no;descrizione=no;conduttori=si"]
@@ -371,6 +373,7 @@ function projectSection(project: Project): string[] {
     if (d.pins) a.push(`pin=${d.pins}`);
     if (d.description) a.push(`descr=${bare(d.description)}`);
     if (d.housing) a.push(`custodia=${bare(d.housing)}`);
+    if (d.cover) a.push(`coperchio=${bare(d.cover)}`);
     if (a.length > 1) out.push(a.join(' '));
   }
   for (const c of project.cables ?? []) {
@@ -440,6 +443,7 @@ export function pagesToText(project: Project, opts: TextExportOptions = {}): str
     const loc = page.panelId ? panels.get(page.panelId)?.code : undefined;
     out.push(`pagina ${bare(page.name)} ${q(page.title)}${typeName ? ` tipo=${typeName}` : ''}${loc ? ` luogo=${bare(loc)}` : ''}`);
     if (!typeName || GENERATED.includes(page.type)) { out.push(`# pagina generata dal programma (${page.type}): il contenuto non si modifica da testo`, ''); continue; }
+    if (page.columnTexts?.some(t => t.trim())) out.push(`  colonne ${page.columnTexts.map((t, i) => (t.trim() ? `${i + 1}=${q(t.trim())}` : '')).filter(Boolean).join(' ')}${page.columnTextsBottom ? ' posizione=sotto' : ''}   # testi di funzione delle colonne`);
     const pins = pagePins(project, page, labels);
     for (const e of page.elements) {
       if (e.kind !== 'symbol') continue;
@@ -523,6 +527,8 @@ export function pagesToText(project: Project, opts: TextExportOptions = {}): str
       if (e.kind === 'text') out.push(`  testo @${pt(e)}${e.size !== 3 ? ` h=${num(e.size)}` : ''}${e.w ? ` l=${num(e.w)}` : ''}${e.rot ? ` rot=${num(e.rot)}` : ''}${e.align ? ` allinea=${ALIGN_TEXT[e.align]}` : ''} ${q(e.text)}`);
       else if (e.kind === 'nofit') out.push(`  nonmontato @${pt(e)} ${num(e.w)}x${num(e.h)}   # le parti dentro non si montano`);
       else if (e.kind === 'block' && e.block === 'revgrid') out.push(`  blocco revisioni @${pt(e)}${e.cols ? ` colonne=${e.cols}` : ''}   # stato revisione fogli: l'ultima revisione di ogni foglio`);
+      else if (e.kind === 'block' && e.block === 'strip') out.push(`  blocco morsettiera @${pt(e)} -${bare(e.strip ?? '')}${e.noTable ? ' senzatabella' : ''}   # morsetti disegnati, ponticelli e tabella di cablaggio`);
+      else if (e.kind === 'block' && e.block === 'connector') out.push(`  blocco connettore @${pt(e)} -${bare(e.conn ?? '')}   # elenco dei pin, tabella e faccia del connettore`);
       else if (e.kind === 'block' && e.block === 'station') out.push(`  blocco stazione @${pt(e)}${e.station ? ` ${q(e.station)}` : ''}   # miniatura dell'isola I/O con la freccia sui moduli usati nella pagina`);
       else if (e.kind === 'block') out.push(`  blocco tensioni @${pt(e)}   # tabella delle tensioni utilizzate (righe in Progetto ▸ Tensioni utilizzate)`);
       else if (e.kind === 'image') out.push(`  # immagine ${q(e.name ?? '')} @${pt(e)} ${num(e.w)}x${num(e.h)} (resta sulla pagina, non si modifica dal testo)`);
@@ -636,7 +642,7 @@ const parsePt = (s: string): Pt | undefined => {
 };
 
 interface PendingLink { line: number; a: string; b: string; via: Pt[]; attrs: Partial<Wire> }
-interface PageDraft { line: number; name: string; title: string; type: PageType; loc?: string; elements: Element[]; links: PendingLink[]; cableLines: { line: number; tag: string; a: Pt; b: Pt; opts: Partial<CableLine> }[]; zones: ({ line: number; code: string; x: number; y: number; w: number; h: number } & Pick<Zone, 'label' | 'codeOnly' | 'look'>)[] }
+interface PageDraft { line: number; name: string; title: string; type: PageType; loc?: string; columnTexts?: string[]; columnTextsBottom?: boolean; elements: Element[]; links: PendingLink[]; cableLines: { line: number; tag: string; a: Pt; b: Pt; opts: Partial<CableLine> }[]; zones: ({ line: number; code: string; x: number; y: number; w: number; h: number } & Pick<Zone, 'label' | 'codeOnly' | 'look'>)[] }
 
 function wireAttrs(k: string, v: string, w: Partial<Wire>): boolean {
   switch (k) {
@@ -877,7 +883,19 @@ export function importPagesText(project: Project, text: string): TextImportResul
       }
       case 'blocco': {
         const at = parsePt(t[2]?.s ?? ''), what = t[1]?.s.toLowerCase();
-        if ((what !== 'tensioni' && what !== 'stazione' && what !== 'revisioni') || !at) return err('formato: blocco tensioni @x,y  |  blocco stazione @x,y ["stazione"]  |  blocco revisioni @x,y [colonne=16]');
+        if (what === 'morsettiera') {
+          const strip = t[3]?.s.replace(/^-/, '');
+          if (!at || !strip) return err('formato: blocco morsettiera @x,y -<sigla> [senzatabella]');
+          page.elements.push({ kind: 'block', id: uid('b'), x: at.x, y: at.y, block: 'strip', strip, ...(t.slice(4).some(x => x.s.toLowerCase() === 'senzatabella') ? { noTable: true } : {}) });
+          return;
+        }
+        if (what === 'connettore') {
+          const conn = t[3]?.s.replace(/^-/, '');
+          if (!at || !conn) return err('formato: blocco connettore @x,y -<sigla>');
+          page.elements.push({ kind: 'block', id: uid('b'), x: at.x, y: at.y, block: 'connector', conn });
+          return;
+        }
+        if ((what !== 'tensioni' && what !== 'stazione' && what !== 'revisioni') || !at) return err('formato: blocco tensioni @x,y  |  blocco stazione @x,y ["stazione"]  |  blocco revisioni @x,y [colonne=16]  |  blocco connettore @x,y -<sigla>  |  blocco morsettiera @x,y -<sigla>');
         if (what === 'revisioni') {
           const c = t.slice(3).map(tok => kv(tok)).find(k => k?.[0] === 'colonne');
           const cols = c ? parseInt(c[1], 10) || undefined : undefined;
@@ -886,6 +904,18 @@ export function importPagesText(project: Project, text: string): TextImportResul
         }
         const station = what === 'stazione' ? t[3]?.s : undefined;
         page.elements.push({ kind: 'block', id: uid('b'), x: at.x, y: at.y, block: what === 'stazione' ? 'station' : 'voltages', ...(station ? { station } : {}) });
+        return;
+      }
+      case 'colonne': {
+        const texts: string[] = [];
+        for (const tok of t.slice(1)) {
+          const p = kv(tok);
+          if (p?.[0] === 'posizione') { if (/^sotto$/i.test(p[1])) page.columnTextsBottom = true; else if (!/^sopra$/i.test(p[1])) err('posizione deve essere sopra o sotto'); continue; }
+          const n = p ? parseInt(p[0], 10) : NaN;
+          if (!p || !(n >= 1 && n <= 99)) { err(`"${tok.s}" non riconosciuto in colonne (scrivi 1="testo" 2="testo" …)`); continue; }
+          texts[n - 1] = p[1];
+        }
+        page.columnTexts = Array.from({ length: texts.length }, (_, i) => texts[i] ?? '');
         return;
       }
       case 'nonmontato': {
@@ -966,6 +996,9 @@ export function importPagesText(project: Project, text: string): TextImportResul
     // Le immagini non si scrivono nel testo: restano sulla pagina
     if (page) { page.title = d.title || page.title; page.type = d.type; page.elements = page.elements.filter(e => e.kind === 'image'); result.replaced.push(d.name); }
     else { page = { id: uid('p'), name: d.name, title: d.title, type: d.type, elements: [] }; work.pages.push(page); result.added.push(d.name); }
+    // Testi delle colonne: come gli elementi, la pagina scritta li sostituisce per intero
+    if (d.columnTexts?.some(x => x.trim())) { page.columnTexts = d.columnTexts; page.columnTextsBottom = d.columnTextsBottom || undefined; }
+    else { delete page.columnTexts; delete page.columnTextsBottom; }
     if (d.loc !== undefined) {
       const pn = work.panels?.find(p => p.code === d.loc);
       if (pn) page.panelId = pn.id; else errors.push({ line: d.line, msg: `luogo +${d.loc} non definito nel progetto` });
@@ -1204,7 +1237,7 @@ function applyProjectLines(work: Project, defined: Map<string, SymbolDef>, lines
       }
       for (const k of ['endStopQty', 'endPlateQty', 'partNr', 'endStopPartNr', 'endPlatePartNr', 'jumperPartNr', 'separatorPartNr', 'spareParts', 'accessories'] as const) if (d[k] === undefined) delete d[k];
     } else if (cmd === 'connettore') {
-      unknown(['tipo', 'genere', 'pin', 'descr', 'custodia']);
+      unknown(['tipo', 'genere', 'pin', 'descr', 'custodia', 'coperchio']);
       const tag = words[0]?.replace(/^-/, '');
       if (!tag || tag.includes(':')) { errors.push({ line, msg: 'formato: connettore -<sigla> [tipo=ilme-cne-16] [genere=M|F|MF]' }); continue; }
       if (attrs.tipo && !connectorType(attrs.tipo)) { errors.push({ line, msg: `tipo di connettore "${attrs.tipo}" sconosciuto (es. ilme-cne-16, ilme-ck-04)` }); continue; }
@@ -1215,6 +1248,7 @@ function applyProjectLines(work: Project, defined: Map<string, SymbolDef>, lines
       if (attrs.pin) d.pins = parseInt(attrs.pin, 10) || undefined;
       if (attrs.descr) d.description = attrs.descr;
       if (attrs.custodia) d.housing = attrs.custodia;
+      if (attrs.coperchio) d.cover = attrs.coperchio;
       (work.connectors ??= {})[tag] = d;
     } else if (cmd === 'ripartitore') {
       unknown(['tipo', 'gruppi', 'descr', 'articolo']);
