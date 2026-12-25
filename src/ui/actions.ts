@@ -1137,7 +1137,7 @@ export async function aiTranslate(): Promise<void> {
       // Solo i testi e le lingue chiesti
       const wanted = new Map(chunk.map(c => [c.text, c.langs]));
       const clean = Object.fromEntries(Object.entries(parsed).filter(([k]) => wanted.has(k))
-        .map(([k, v]) => [k, Object.fromEntries(Object.entries(v).filter(([l]) => wanted.get(k)!.includes(l as Lang)))]));
+        .map(([k, v]) => [k, Object.fromEntries(Object.entries(v).filter(([l]) => wanted.get(k)!.includes(l as (typeof TARGET_LANGS)[number])))]));
       total += st().mergeProposedTranslations(clean, profile.name);
     } catch (e) {
       st().logMsg(tx('Traduzione interrotta: {0}', (e as Error).message), 'error');
