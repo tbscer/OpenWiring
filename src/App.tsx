@@ -47,7 +47,7 @@ import * as A from './ui/actions';
 import { kvGet, kvSet } from './io/storage';
 import type { Project } from './model/types';
 import { parseProject, serializeProject } from './io/fileio';
-import { AskHost } from './ui/Ask';
+import { AskHost, askChoice } from './ui/Ask';
 import { AiPanel } from './ui/AiPanel';
 import { AiSettings } from './ui/AiSettings';
 import { RevisionsDialog, RevisionBanner, revisionStateText } from './ui/RevisionsDialog';
@@ -226,8 +226,15 @@ export function App() {
         // Recupero dopo un blocco: il progetto torna con il suo file e, se non era stato salvato, con le modifiche da salvare
         st.loadProject(parseProject(txt), meta?.filePath);
         if (meta?.dirty) {
-          useStore.setState({ dirty: true });
+          st.markRecovered();
           st.logMsg(tx('Recuperate le modifiche non salvate del {0}{1}: salva il progetto per tenerle', new Date(meta.time).toLocaleString(), meta.filePath ? ` (${meta.filePath})` : ''));
+          // Si chiede una volta sola: salvare subito oppure scartare le modifiche recuperate.
+          // Scartate, il progetto non è più «modificato»: i comandi non chiedono più nulla.
+          const quando = new Date(meta.time).toLocaleString();
+          const dove = meta.filePath ? ` (${meta.filePath})` : '';
+          const c = await askChoice(tx('Modifiche non salvate'), tx('Sono state recuperate le modifiche non salvate del {0}{1}. Vuoi salvarle adesso?', quando, dove), [tx('Salva'), tx('Non salvare')]);
+          if (c === 0) await A.saveProject();
+          else if (c === 1) await A.discardRecovered();
         } else st.logMsg(tx('Ripristinato l\'ultimo progetto in lavorazione'));
         // Anche gli altri progetti che erano aperti
         const main = useStore.getState().project;
@@ -238,7 +245,7 @@ export function App() {
             useStore.getState().logMsg(tx('Progetto {0} non ripristinato: {1}', o.filePath ?? '', e instanceof Error ? e.message : String(e)), 'error');
             continue;
           }
-          if (o.dirty) useStore.setState({ dirty: true });
+          if (o.dirty) useStore.setState({ dirty: true, recovered: true });
         }
         // Torna attivo il progetto che lo era
         const back = useStore.getState().others.find(x => x.project === main);

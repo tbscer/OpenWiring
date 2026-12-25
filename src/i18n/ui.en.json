@@ -2062,6 +2062,7 @@
   "Sì / no": "Yes / no",
   "solo elenco": "list only",
   "Solo lettere, cifre e . - _ &": "Only letters, digits and . - _ &",
+  "Sono state recuperate le modifiche non salvate del {0}{1}. Vuoi salvarle adesso?": "The unsaved changes of {0}{1} were recovered. Do you want to save them now?",
   "sopra lo schema": "above the schematic",
   "Sostituisci immagine…": "Replace image…",
   "sotto lo schema": "below the schematic",

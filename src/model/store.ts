@@ -114,6 +114,8 @@ export interface OpenProject {
   project: Project;
   filePath?: string;
   dirty: boolean;
+  /** Recuperato dopo un blocco con modifiche non salvate (come il progetto attivo) */
+  recovered?: boolean;
   savedAt: number | null;
   past: Project[];
   future: Project[];
@@ -160,6 +162,9 @@ export interface State {
   toggleFavorite(symbolId: string): void;
   log: LogEntry[];
   dirty: boolean;
+  /** Il progetto ha modifiche non salvate solo perché è stato recuperato dopo un blocco: non si chiede
+   *  ancora conferma, l'utente è già stato avvisato all'avvio (e alla chiusura si chiede ancora) */
+  recovered: boolean;
   filePath?: string;
   cursor: Pt;
   theme: Theme;
@@ -282,6 +287,11 @@ export interface State {
   copyPage(pageId: string, fromKey?: string): void;
   pastePage(after?: string): void;
   markSaved(filePath?: string): void;
+  /**
+   * Progetto recuperato dopo un blocco con modifiche non salvate: l'utente è avvisato all'avvio e non
+   * viene più chiesto di salvare a ogni comando finché non tocca il progetto
+   */
+  markRecovered(): void;
   /**
    * Fine di un salvataggio del progetto indicato: se nel frattempo è diventato attivo un altro
    * progetto, il file salvato si segna sul progetto giusto (anche se ora è tra gli altri aperti)
@@ -777,6 +787,7 @@ export const useStore = create<State>((set, get) => {
     favorites: [],
     log: [],
     dirty: false,
+    recovered: false,
     cursor: { x: 0, y: 0 },
     theme: loadPref<Theme>('theme', 'system', ['system', 'light', 'dark']),
     sheet: loadPref<Sheet>('sheet', 'auto', ['white', 'dark', 'auto']),
@@ -1057,20 +1068,20 @@ export const useStore = create<State>((set, get) => {
       // Pagine generate in blocchi nell'ordine scelto, con la loro numerazione (IND.1, MOR.2…)
       arrangePages(next);
       registerPageNumbers(next);
-      set(s => ({ project: next, past: [...s.past.slice(-historySize() + 1), before], future: [], dirty: true }));
+      set(s => ({ project: next, past: [...s.past.slice(-historySize() + 1), before], future: [], dirty: true, recovered: false }));
     },
     undo() {
       const { past, project, future } = get();
       if (!past.length) return;
       const prev = past[past.length - 1];
-      set({ project: prev, past: past.slice(0, -1), future: [project, ...future], selection: [], dirty: true });
+      set({ project: prev, past: past.slice(0, -1), future: [project, ...future], selection: [], dirty: true, recovered: false });
       if (!prev.pages.some(pg => pg.id === get().pageId)) set({ pageId: prev.pages[0].id });
     },
     redo() {
       const { past, project, future } = get();
       if (!future.length) return;
       const next = future[0];
-      set({ project: next, past: [...past, project], future: future.slice(1), selection: [], dirty: true });
+      set({ project: next, past: [...past, project], future: future.slice(1), selection: [], dirty: true, recovered: false });
       if (!next.pages.some(pg => pg.id === get().pageId)) set({ pageId: next.pages[0].id });
     },
     loadProject(p, filePath) {
@@ -1081,7 +1092,7 @@ export const useStore = create<State>((set, get) => {
       // Sigle automatiche dei cavi di rete già usate da altri cavi (progetti salvati prima della correzione): si rifanno
       assignBusCableTags(p);
       arrangePages(p);
-      set({ viewing: null, project: p, pageId: p.pages[0]?.id ?? '', past: [], future: [], selection: [], dirty: false, filePath, savedAt: filePath ? Date.now() : null, treeSel: { type: 'project' }, view: 'schema' });
+      set({ viewing: null, project: p, pageId: p.pages[0]?.id ?? '', past: [], future: [], selection: [], dirty: false, recovered: false, filePath, savedAt: filePath ? Date.now() : null, treeSel: { type: 'project' }, view: 'schema' });
     },
     others: [],
     openSlotOf(filePath) {
@@ -1111,7 +1122,7 @@ export const useStore = create<State>((set, get) => {
       const cur = slotOf(s);
       set({
         others: [...s.others.filter(o => o.key !== key), cur],
-        project: next.project, filePath: next.filePath, dirty: next.dirty, savedAt: next.savedAt, past: next.past, future: next.future,
+        project: next.project, filePath: next.filePath, dirty: next.dirty, recovered: next.recovered ?? false, savedAt: next.savedAt, past: next.past, future: next.future,
         pageId: pageId ?? next.pageId, selection: [], treeSel: { type: 'project' }, view: 'schema',
       });
     },
@@ -1120,7 +1131,7 @@ export const useStore = create<State>((set, get) => {
       const [next, ...rest] = get().others;
       if (!next) return;
       set({
-        others: rest, project: next.project, filePath: next.filePath, dirty: next.dirty, savedAt: next.savedAt, past: next.past, future: next.future,
+        others: rest, project: next.project, filePath: next.filePath, dirty: next.dirty, recovered: next.recovered ?? false, savedAt: next.savedAt, past: next.past, future: next.future,
         pageId: next.pageId, selection: [], treeSel: { type: 'project' }, view: 'schema', viewing: null,
       });
     },
@@ -1152,13 +1163,16 @@ export const useStore = create<State>((set, get) => {
       get().setPage(id);
       get().logMsg(tx('Pagina incollata come {0} (da {1}): sigle e numeri filo nuovi', name, c.from || tx('progetto')));
     },
-    markSaved(filePath) { set(s => ({ dirty: false, filePath: filePath ?? s.filePath, savedAt: Date.now() })); },
+    markSaved(filePath) { set(s => ({ dirty: false, recovered: false, filePath: filePath ?? s.filePath, savedAt: Date.now() })); },
+    /** Progetto recuperato dopo un blocco con modifiche non salvate: si avvisa all'avvio e non si chiede
+     *  conferma a ogni comando finché l'utente non lo tocca */
+    markRecovered() { set({ dirty: true, recovered: true }); },
     markSavedProject(project, filePath, othersAtStart) {
       const s = get();
       if (s.project === project) { s.markSaved(filePath); return; }
       const slot = s.others.find(o => o.project === project);
       if (slot) {
-        set({ others: s.others.map(o => (o === slot ? { ...o, filePath, dirty: false, savedAt: Date.now() } : o)) });
+        set({ others: s.others.map(o => (o === slot ? { ...o, filePath, dirty: false, recovered: false, savedAt: Date.now() } : o)) });
         return;
       }
       // Stesso progetto attivo ma modificato durante il salvataggio: il file è suo, le modifiche nuove restano da salvare
@@ -3507,8 +3521,8 @@ export function samePath(a?: string, b?: string): boolean {
   return n(a) === n(b);
 }
 
-function slotOf(s: Pick<State, 'project' | 'filePath' | 'dirty' | 'savedAt' | 'past' | 'future' | 'pageId'>): OpenProject {
-  return { key: uid('o'), project: s.project, filePath: s.filePath, dirty: s.dirty, savedAt: s.savedAt, past: s.past, future: s.future, pageId: s.pageId };
+function slotOf(s: Pick<State, 'project' | 'filePath' | 'dirty' | 'recovered' | 'savedAt' | 'past' | 'future' | 'pageId'>): OpenProject {
+  return { key: uid('o'), project: s.project, filePath: s.filePath, dirty: s.dirty, recovered: s.recovered, savedAt: s.savedAt, past: s.past, future: s.future, pageId: s.pageId };
 }
 
 /** Copia personale che sostituisce un simbolo di base (dalla libreria, o quella del progetto); altrimenti l'id stesso */

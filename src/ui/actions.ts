@@ -42,7 +42,36 @@ import { parseCaedex, parseCaedexCodes, parseIaxNames, planWmc, wmcReport, apply
 
 const st = () => useStore.getState();
 
-const confirmDiscard = async () => !(st().viewing?.back.dirty ?? st().dirty) || await askConfirm(tx('Modifiche non salvate'), tx('Ci sono modifiche non salvate. Continuare?'), tx('Continua'));
+const confirmDiscard = async () => {
+  const s = st();
+  // Progetto recuperato dopo un blocco e non ancora toccato: l'utente è già stato avvisato all'avvio,
+  // non si chiede ancora (alla chiusura si chiede sempre)
+  if (s.recovered && !s.viewing) return true;
+  return !(s.viewing?.back.dirty ?? s.dirty) || await askConfirm(tx('Modifiche non salvate'), tx('Ci sono modifiche non salvate. Continuare?'), tx('Continua'));
+};
+
+/**
+ * Modifiche non salvate recuperate dopo un blocco: le scarta. Con un file si riapre il file dal disco
+ * (la versione salvata), senza file si parte da un progetto vuoto.
+ */
+export async function discardRecovered(): Promise<void> {
+  const { filePath } = st();
+  if (filePath) {
+    const f = await window.elettro?.readProject?.(filePath);
+    if (f) {
+      try {
+        st().loadProject(parseProject(new TextDecoder().decode(f.data)), filePath);
+        st().logMsg(tx('Ripristinato l\'ultimo progetto in lavorazione'));
+        return;
+      } catch { /* file non più leggibile: si parte da un progetto vuoto */ }
+    }
+  }
+  const p = emptyProject();
+  p.info.name = tx('Nuovo progetto');
+  p.pages[0].title = tx('Schema');
+  st().loadProject(p);
+  st().logMsg(tx('Nuovo progetto'));
+}
 
 export async function newProject() {
   if (!(await confirmDiscard())) return;
