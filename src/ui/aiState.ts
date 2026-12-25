@@ -1,6 +1,6 @@
 // Profili degli assistenti IA (account e chiavi) condivisi da pannello, impostazioni e traduzioni.
 import { create } from 'zustand';
-import { loadProfiles, saveProfiles, type AiProfile } from '../io/ai';
+import { loadProfiles, saveProfiles, supportedProfiles, type AiProfile } from '../io/ai';
 
 interface AiState {
   profiles: AiProfile[];
@@ -27,8 +27,10 @@ export const useAi = create<AiState>((set, get) => ({
     set({ profiles, loaded: true, activeId: profiles.some(p => p.id === active) ? active : profiles[0]?.id ?? '' });
   },
   async save(list) {
-    await saveProfiles(list);
-    set(s => ({ profiles: list, activeId: list.some(p => p.id === s.activeId) ? s.activeId : list[0]?.id ?? '' }));
+    // I profili di un fornitore tolto vengono scartati: non si possono più usare
+    const valid = supportedProfiles(list);
+    await saveProfiles(valid);
+    set(s => ({ profiles: valid, activeId: valid.some(p => p.id === s.activeId) ? s.activeId : valid[0]?.id ?? '' }));
   },
   setActive(id) {
     try { localStorage.setItem(ACTIVE, id); } catch { /* preferenza non salvabile */ }

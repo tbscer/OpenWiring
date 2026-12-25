@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useStore } from '../model/store';
 import { useAi } from './aiState';
-import { PROVIDERS, cliAvailable, withKey, aiAsk, listModels, checkCli, loginCommand, type AiProfile, type AiProvider, type AiMode } from '../io/ai';
+import { PROVIDERS, providerSpec, providerName, cliAvailable, withKey, aiAsk, listModels, checkCli, loginCommand, type AiProfile, type AiProvider, type AiMode } from '../io/ai';
 import { uid } from '../model/geometry';
 import { tx } from '../i18n/ui';
 import { AgentControl } from './AgentControl';
@@ -29,7 +29,7 @@ export function AiSettings() {
   }, [sel, ids]);
   if (!open) return null;
   const close = () => st().setDialog('ai');
-  const spec = draft ? PROVIDERS[draft.provider] : undefined;
+  const spec = draft ? providerSpec(draft.provider) : undefined;
 
   const store = async (): Promise<AiProfile | undefined> => {
     if (!draft) return;
@@ -85,7 +85,7 @@ export function AiSettings() {
           <div className="ai-profile-list">
             {profiles.map(p => (
               <button key={p.id} className={p.id === sel ? 'tab active' : 'tab'} onClick={() => setSel(p.id)}>
-                {p.id === activeId ? '● ' : ''}{p.name}<span className="muted small"> {PROVIDERS[p.provider].name} · {p.mode === 'cli' ? 'account' : 'API'}</span>
+                {p.id === activeId ? '● ' : ''}{p.name}<span className="muted small"> {providerName(p)} · {p.mode === 'cli' ? 'account' : 'API'}</span>
               </button>
             ))}
             <div className="muted small pad">{tx('Nuovo profilo:')}</div>

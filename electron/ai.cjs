@@ -150,6 +150,7 @@ function register(ipcMain, net, safeStorage) {
   ipcMain.handle('ai-cli', (_ev, req) => askCli(req));
   ipcMain.handle('ai-cli-check', async (_ev, { provider, configDir }) => {
     const spec = CLI[provider];
+    if (!spec) return { ok: false, error: `Fornitore sconosciuto: ${provider}` };
     try {
       const r = await run(spec.cmd, ['--version'], { env: await cliEnv(provider, configDir), timeout: 20000 });
       return { ok: r.code === 0, version: (r.out || r.err).trim().split('\n')[0] };

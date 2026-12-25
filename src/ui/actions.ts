@@ -20,7 +20,7 @@ import type { PdfOptions } from '../io/pdfOptions';
 import { projectReports, plcIoReport, type Table } from '../model/reports';
 import { layoutToDxf } from '../model/layout';
 import { useAi, activeProfile } from './aiState';
-import { aiAsk, PROVIDERS } from '../io/ai';
+import { aiAsk, providerName } from '../io/ai';
 import { translateSystem, translatePrompt, parseTranslations } from '../model/aiPrompts';
 import { projectTexts, translateText, TARGET_LANGS } from '../model/i18n';
 import { plcopenXml, parseGvl, parseTagTable, parseCsv, type TagImportRow } from '../model/plc';
@@ -935,7 +935,7 @@ export async function aiTranslate(): Promise<void> {
     langs: TARGET_LANGS.filter(l => (dict[text]?.[l] ? !!dict[text]?.auto?.includes(l) : translateText(project, text, l) === text)),
   })).filter(i => i.langs.length);
   if (!todo.length) { st().logMsg(tx('Traduzioni: tutti i testi sono già tradotti')); return; }
-  st().logMsg(tx('Traduzione con {0} ({1}): {2} testi…', profile.name, PROVIDERS[profile.provider].name, todo.length));
+  st().logMsg(tx('Traduzione con {0} ({1}): {2} testi…', profile.name, providerName(profile), todo.length));
   let total = 0;
   for (let i = 0; i < todo.length; i += 120) {
     const chunk = todo.slice(i, i + 120);

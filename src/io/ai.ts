@@ -21,9 +21,11 @@ export interface AiProfile {
   keyEnc?: boolean;
 }
 
-export const PROVIDERS: Record<AiProvider, {
+export interface AiProviderSpec {
   name: string; company: string; cli: string; login: string; envDir: string; keyUrl: string; models: string[]; defaultModel: string;
-}> = {
+}
+
+export const PROVIDERS: Record<AiProvider, AiProviderSpec> = {
   claude: {
     name: 'Claude', company: 'Anthropic', cli: 'Claude Code (claude)', login: 'claude, poi /login', envDir: 'CLAUDE_CONFIG_DIR',
     keyUrl: 'https://console.anthropic.com/settings/keys', models: ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5'], defaultModel: 'claude-sonnet-5-5',
@@ -42,10 +44,27 @@ const KEY = 'aiProfiles';
 const bridge = () => window.elettro;
 export const cliAvailable = () => !!bridge()?.aiCli;
 
+/** Specifica del fornitore; undefined se il fornitore non esiste più (profilo salvato prima della sua rimozione) */
+export function providerSpec(provider: string): AiProviderSpec | undefined {
+  return (PROVIDERS as Record<string, AiProviderSpec | undefined>)[provider];
+}
+
+/** Nome del fornitore del profilo: se il fornitore non esiste più resta il suo identificativo */
+export const providerName = (p: AiProfile) => providerSpec(p.provider)?.name ?? p.provider;
+
+/**
+ * Profili utilizzabili: solo quelli il cui fornitore esiste ancora. Un profilo salvato quando c'era un
+ * fornitore poi tolto (per esempio MiniMax) non può più funzionare: viene scartato, altrimenti
+ * l'interfaccia andrebbe in errore aprendo la pagina degli assistenti IA.
+ */
+export const supportedProfiles = (list: AiProfile[]): AiProfile[] =>
+  (list ?? []).filter(p => !!p && !!providerSpec(p.provider));
+
 /** Profili salvati; al primo uso uno per fornitore (CLI nell'app desktop, chiave API nel browser) */
 export async function loadProfiles(): Promise<AiProfile[]> {
   const saved = await kvGet<AiProfile[]>(KEY);
-  if (saved?.length) return saved;
+  const valid = supportedProfiles(saved ?? []);
+  if (valid.length) return valid;
   const mode: AiMode = cliAvailable() ? 'cli' : 'api';
   return (Object.keys(PROVIDERS) as AiProvider[]).map(p => ({
     id: uid('ai'), name: `${PROVIDERS[p].name}${mode === 'cli' ? ' (account)' : ''}`, provider: p, mode,
@@ -109,7 +128,9 @@ export async function aiAsk(p: AiProfile, system: string, messages: ChatMsg[], i
     return { text: r.text, cost: r.cost, ms: Date.now() - t0 };
   }
   const key = await keyOf(p);
-  const model = p.model?.trim() || PROVIDERS[p.provider].defaultModel;
+  const spec = providerSpec(p.provider);
+  if (!spec) throw new Error(`Fornitore sconosciuto: ${p.provider}`);
+  const model = p.model?.trim() || spec.defaultModel;
   if (p.provider === 'claude') {
     const d = await http('https://api.anthropic.com/v1/messages', {
       method: 'POST',
@@ -144,6 +165,7 @@ export function aiCancel(id: string) {
 /** Modelli disponibili con la chiave del profilo */
 export async function listModels(p: AiProfile): Promise<string[]> {
   const key = await keyOf(p);
+  if (!providerSpec(p.provider)) throw new Error(`Fornitore sconosciuto: ${p.provider}`);
   if (p.provider === 'claude') {
     const d = await http('https://api.anthropic.com/v1/models?limit=100', { headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' } }) as { data: { id: string }[] };
     return d.data.map(m => m.id);
@@ -165,7 +187,8 @@ export async function checkCli(p: AiProfile): Promise<{ ok: boolean; version?: s
 
 /** Comando da dare nel Terminale per collegare l'account del profilo */
 export function loginCommand(p: AiProfile): string {
-  const spec = PROVIDERS[p.provider];
+  const spec = providerSpec(p.provider);
+  if (!spec) return '';
   const dir = p.configDir?.trim();
   return `${dir ? `${spec.envDir}=${dir} ` : ''}${spec.login}`;
 }

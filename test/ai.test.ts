@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { exampleProject } from '../src/model/example';
 import { assistantSystem, extractPagesText, parseTranslations, translatePrompt, fixRequest } from '../src/model/aiPrompts';
-import { aiAsk, type AiProfile } from '../src/io/ai';
+import { aiAsk, providerName, supportedProfiles, type AiProfile } from '../src/io/ai';
 
 describe('istruzioni per l\'assistente', () => {
   const p = exampleProject();
@@ -66,5 +66,39 @@ describe('chiamate alle API', () => {
   });
   it('senza chiave spiega cosa manca', async () => {
     await expect(aiAsk({ ...prof('claude'), key: undefined }, 'S', [{ role: 'user', text: 'D' }])).rejects.toThrow(/chiave API/);
+  });
+  it('fornitore tolto: la richiesta si ferma con un errore chiaro', async () => {
+    const p = { ...prof('claude'), provider: 'minimax' } as unknown as AiProfile;
+    await expect(aiAsk(p, 'S', [{ role: 'user', text: 'D' }])).rejects.toThrow(/Fornitore sconosciuto/);
+  });
+});
+
+describe('profili degli assistenti', () => {
+  it('scarta i profili di un fornitore tolto (la pagina degli assistenti deve aprire)', () => {
+    const list = [
+      { id: 'a', name: 'Claude (account)', provider: 'claude', mode: 'cli' },
+      { id: 'b', name: 'MiniMax 1', provider: 'minimax', mode: 'api' },
+      { id: 'c', name: 'Gemini (account)', provider: 'gemini', mode: 'cli' },
+    ] as unknown as AiProfile[];
+    expect(supportedProfiles(list).map(p => p.id)).toEqual(['a', 'c']);
+  });
+  it('il nome del fornitore non fa fallire la pagina se il fornitore non esiste più', () => {
+    const p = { id: 'b', name: 'MiniMax 1', provider: 'minimax', mode: 'api' } as unknown as AiProfile;
+    expect(providerName(p)).toBe('minimax');
+  });
+  it('i profili salvati con un fornitore tolto vengono scartati al caricamento', async () => {
+    vi.resetModules();
+    vi.doMock('../src/io/storage', () => ({
+      kvGet: async (k: string) => (k === 'aiProfiles' ? [
+        { id: 'a', name: 'Claude (account)', provider: 'claude', mode: 'cli' },
+        { id: 'b', name: 'MiniMax 1', provider: 'minimax', mode: 'api' },
+      ] : undefined),
+      kvSet: async () => { /* non serve */ },
+    }));
+    const { loadProfiles } = await import('../src/io/ai');
+    const list = await loadProfiles();
+    expect(list.map(p => p.id)).toEqual(['a']);
+    vi.doUnmock('../src/io/storage');
+    vi.resetModules();
   });
 });

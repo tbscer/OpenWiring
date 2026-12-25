@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useStore } from '../model/store';
 import { useAi } from './aiState';
-import { aiAsk, aiCancel, PROVIDERS, type ChatMsg } from '../io/ai';
+import { aiAsk, aiCancel, providerName, type ChatMsg } from '../io/ai';
 import { assistantSystem, extractPagesText, fixRequest, PRESETS, type AiScope } from '../model/aiPrompts';
 import { importPagesText, type TextImportResult } from '../model/textFormat';
 import { checkProject, acceptedOf } from '../model/checks';
@@ -103,7 +103,7 @@ export function AiPanel() {
       <div className="ai-head">
         <b>{tx('Assistente IA')}</b>
         <select value={activeId} onChange={e => setActive(e.target.value)} title={tx('Profilo: fornitore e account')}>
-          {profiles.map(p => <option key={p.id} value={p.id}>{p.name}{p.name.includes(PROVIDERS[p.provider].name) ? '' : ` — ${PROVIDERS[p.provider].name}`}{p.mode === 'cli' ? (p.name.includes('account') ? '' : tx(' · account')) : tx(' · chiave API')}</option>)}
+          {profiles.map(p => <option key={p.id} value={p.id}>{p.name}{p.name.includes(providerName(p)) ? '' : ` — ${providerName(p)}`}{p.mode === 'cli' ? (p.name.includes('account') ? '' : tx(' · account')) : tx(' · chiave API')}</option>)}
         </select>
         <button title={tx('Profili, account e chiavi')} onClick={() => st().setDialog('aiSettings')}>⚙</button>
         <button title={tx('Nuova conversazione')} disabled={!!busy || !msgs.length} onClick={() => setMsgs([])}>⟲</button>
